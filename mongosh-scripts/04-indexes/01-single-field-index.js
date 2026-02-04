@@ -1,22 +1,22 @@
 /**
  * Chapter 05: Indexes - Single Field Index
  *
- * Learning objectives:
- * - Understand Collection Scan vs Index Scan performance difference
- * - Create single field indexes
- * - Analyze query performance with explain()
+ * 학습 목표:
+ * - Collection Scan과 Index Scan의 성능 차이 이해하기
+ * - 단일 필드 인덱스 생성하기
+ * - explain()을 사용하여 쿼리 성능 분석하기
  */
 
-// Switch to learning database
+// 학습용 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. Collection Scan (WITHOUT Index) ===");
+print("\n=== 1. Collection Scan (인덱스 없이) ===");
 
-// Drop collection and recreate for clean test
+// 깨끗한 테스트를 위해 컬렉션 삭제 후 재생성
 db.users.drop();
 
-// Insert 100,000 sample users
-print("Inserting 100,000 users...");
+// 10만 명의 샘플 사용자 삽입
+print("10만 명의 사용자 삽입 중...");
 const users = [];
 const cities = ["서울", "부산", "대구", "인천", "광주"];
 const statuses = ["active", "inactive", "pending"];
@@ -42,84 +42,84 @@ if (users.length > 0) {
   db.users.insertMany(users);
 }
 
-print("Insert completed!");
-print(`Total users: ${db.users.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 사용자 수: ${db.users.countDocuments()}`);
 
-// Check existing indexes (_id only)
-print("\n=== Current Indexes ===");
+// 기존 인덱스 확인 (_id만 존재)
+print("\n=== 현재 인덱스 목록 ===");
 printjson(db.users.getIndexes());
 
-// Query WITHOUT index
-print("\n=== Query WITHOUT Index (Collection Scan) ===");
+// 인덱스 없이 쿼리 실행
+print("\n=== 인덱스 없이 쿼리 실행 (Collection Scan) ===");
 const explainWithoutIndex = db.users.find({ email: "user50000@test.com" }).explain("executionStats");
 
-print(`Stage: ${explainWithoutIndex.executionStats.executionStages.stage}`);
-print(`Execution Time: ${explainWithoutIndex.executionStats.executionTimeMillis}ms`);
-print(`Documents Examined: ${explainWithoutIndex.executionStats.totalDocsExamined}`);
-print(`Documents Returned: ${explainWithoutIndex.executionStats.nReturned}`);
+print(`단계: ${explainWithoutIndex.executionStats.executionStages.stage}`);
+print(`실행 시간: ${explainWithoutIndex.executionStats.executionTimeMillis}ms`);
+print(`검사한 문서 수: ${explainWithoutIndex.executionStats.totalDocsExamined}`);
+print(`반환된 문서 수: ${explainWithoutIndex.executionStats.nReturned}`);
 
-// Key point: COLLSCAN examines all documents
+// 핵심 포인트: COLLSCAN은 모든 문서를 검사합니다
 
 
-print("\n=== 2. Creating Single Field Index ===");
+print("\n=== 2. 단일 필드 인덱스 생성 ===");
 
-// Create index on email field
+// email 필드에 인덱스 생성
 db.users.createIndex({ email: 1 }, { name: "email_1" });
 
-print("Index created successfully!");
+print("인덱스 생성 완료!");
 printjson(db.users.getIndexes());
 
 
-print("\n=== 3. Query WITH Index (Index Scan) ===");
+print("\n=== 3. 인덱스를 사용한 쿼리 (Index Scan) ===");
 
 const explainWithIndex = db.users.find({ email: "user50000@test.com" }).explain("executionStats");
 
-print(`Stage: ${explainWithIndex.executionStats.executionStages.stage}`);
-print(`Index Used: ${explainWithIndex.executionStats.executionStages.inputStage.indexName}`);
-print(`Execution Time: ${explainWithIndex.executionStats.executionTimeMillis}ms`);
-print(`Index Keys Examined: ${explainWithIndex.executionStats.totalKeysExamined}`);
-print(`Documents Examined: ${explainWithIndex.executionStats.totalDocsExamined}`);
-print(`Documents Returned: ${explainWithIndex.executionStats.nReturned}`);
+print(`단계: ${explainWithIndex.executionStats.executionStages.stage}`);
+print(`사용된 인덱스: ${explainWithIndex.executionStats.executionStages.inputStage.indexName}`);
+print(`실행 시간: ${explainWithIndex.executionStats.executionTimeMillis}ms`);
+print(`검사한 인덱스 키 수: ${explainWithIndex.executionStats.totalKeysExamined}`);
+print(`검사한 문서 수: ${explainWithIndex.executionStats.totalDocsExamined}`);
+print(`반환된 문서 수: ${explainWithIndex.executionStats.nReturned}`);
 
-// Key point: IXSCAN (Index Scan) examines only matching documents
+// 핵심 포인트: IXSCAN (Index Scan)은 일치하는 문서만 검사합니다
 
 
-print("\n=== 4. Performance Comparison ===");
+print("\n=== 4. 성능 비교 ===");
 
 const timeBefore = explainWithoutIndex.executionStats.executionTimeMillis;
 const timeAfter = explainWithIndex.executionStats.executionTimeMillis;
 const improvement = timeBefore > 0 ? ((timeBefore - timeAfter) / timeBefore * 100).toFixed(2) : 0;
 
-print(`WITHOUT Index: ${timeBefore}ms (examined ${explainWithoutIndex.executionStats.totalDocsExamined} docs)`);
-print(`WITH Index:    ${timeAfter}ms (examined ${explainWithIndex.executionStats.totalDocsExamined} docs)`);
-print(`Improvement:    ${improvement}% faster`);
+print(`인덱스 없이: ${timeBefore}ms (${explainWithoutIndex.executionStats.totalDocsExamined}개 문서 검사)`);
+print(`인덱스 사용: ${timeAfter}ms (${explainWithIndex.executionStats.totalDocsExamined}개 문서 검사)`);
+print(`성능 향상:   ${improvement}% 더 빠름`);
 
 
-print("\n=== 5. Index Direction (Ascending vs Descending) ===");
+print("\n=== 5. 인덱스 방향 (오름차순 vs 내림차순) ===");
 
-// For single field index, direction doesn't matter much
-// MongoDB can traverse index in both directions
+// 단일 필드 인덱스의 경우 방향은 크게 중요하지 않습니다
+// MongoDB는 인덱스를 양방향으로 순회할 수 있습니다
 
-db.users.createIndex({ age: 1 }, { name: "age_asc" });    // Ascending
-db.users.createIndex({ balance: -1 }, { name: "balance_desc" });  // Descending
+db.users.createIndex({ age: 1 }, { name: "age_asc" });    // 오름차순
+db.users.createIndex({ balance: -1 }, { name: "balance_desc" });  // 내림차순
 
-// Both queries can use the index efficiently
-print("\nAscending index, ascending sort:");
+// 두 쿼리 모두 인덱스를 효율적으로 사용할 수 있습니다
+print("\n오름차순 인덱스로 오름차순 정렬:");
 printjson(
   db.users.find({ age: { $gte: 30 } }).sort({ age: 1 }).limit(5)
     .explain("executionStats").executionStats.executionStages.stage
 );
 
-print("\nAscending index, descending sort:");
+print("\n오름차순 인덱스로 내림차순 정렬:");
 printjson(
   db.users.find({ age: { $gte: 30 } }).sort({ age: -1 }).limit(5)
     .explain("executionStats").executionStats.executionStages.stage
 );
 
 
-print("\n=== 6. Nested Field Index ===");
+print("\n=== 6. 중첩 필드 인덱스 ===");
 
-// Insert documents with nested fields
+// 중첩 필드가 있는 문서 삽입
 db.profiles.drop();
 db.profiles.insertMany([
   { userId: "user1", address: { city: "서울", district: "강남구", zipcode: "12345" }, verified: true },
@@ -128,17 +128,17 @@ db.profiles.insertMany([
   { userId: "user4", address: { city: "서울", district: "강남구", zipcode: "45678" }, verified: true }
 ]);
 
-// Create index on nested field
+// 중첩 필드에 인덱스 생성
 db.profiles.createIndex({ "address.city": 1 }, { name: "address_city_1" });
 
-print("\nQuery on nested field:");
+print("\n중첩 필드 쿼리:");
 const nestedQuery = db.profiles.find({ "address.city": "서울" }).explain("executionStats");
-print(`Stage: ${nestedQuery.executionStats.executionStages.stage}`);
-print(`Documents Examined: ${nestedQuery.executionStats.totalDocsExamined}`);
-print(`Documents Returned: ${nestedQuery.executionStats.nReturned}`);
+print(`단계: ${nestedQuery.executionStats.executionStages.stage}`);
+print(`검사한 문서 수: ${nestedQuery.executionStats.totalDocsExamined}`);
+print(`반환된 문서 수: ${nestedQuery.executionStats.nReturned}`);
 
 
-print("\n=== 7. Index on Array Field (Multikey Index Preview) ===");
+print("\n=== 7. 배열 필드 인덱스 (Multikey Index 미리보기) ===");
 
 db.products.drop();
 db.products.insertMany([
@@ -148,51 +148,51 @@ db.products.insertMany([
   { name: "Product D", tags: ["electronics", "tablet"], price: 500000 }
 ]);
 
-// Create index on array field (automatically becomes Multikey Index)
+// 배열 필드에 인덱스 생성 (자동으로 Multikey Index가 됨)
 db.products.createIndex({ tags: 1 });
 
-print("\nQuery on array field:");
+print("\n배열 필드 쿼리:");
 const arrayQuery = db.products.find({ tags: "electronics" }).explain("executionStats");
-print(`Stage: ${arrayQuery.executionStats.executionStages.stage}`);
-print(`Is Multikey: ${arrayQuery.executionStats.executionStages.inputStage.isMultiKey}`);
-print(`Documents Returned: ${arrayQuery.executionStats.nReturned}`);
+print(`단계: ${arrayQuery.executionStats.executionStages.stage}`);
+print(`Multikey 여부: ${arrayQuery.executionStats.executionStages.inputStage.isMultiKey}`);
+print(`반환된 문서 수: ${arrayQuery.executionStats.nReturned}`);
 
 
-print("\n=== 8. Index Management Commands ===");
+print("\n=== 8. 인덱스 관리 명령어 ===");
 
-// List all indexes
-print("\nAll indexes on users collection:");
+// 모든 인덱스 목록 조회
+print("\nusers 컬렉션의 모든 인덱스:");
 db.users.getIndexes().forEach(idx => {
   print(`  - ${idx.name}: ${JSON.stringify(idx.key)}`);
 });
 
-// Get index statistics
-print("\nIndex sizes:");
+// 인덱스 통계 조회
+print("\n인덱스 크기:");
 printjson(db.users.stats().indexSizes);
 
-// Drop specific index
+// 특정 인덱스 삭제
 db.users.dropIndex("age_asc");
-print("\nDropped 'age_asc' index");
+print("\n'age_asc' 인덱스 삭제됨");
 
-// Verify index dropped
-print("\nRemaining indexes:");
+// 인덱스 삭제 확인
+print("\n남은 인덱스 목록:");
 db.users.getIndexes().forEach(idx => {
   print(`  - ${idx.name}`);
 });
 
 
-print("\n=== Summary ===");
-print("1. Single Field Index dramatically improves query performance");
-print("2. Collection Scan (COLLSCAN) examines all documents");
-print("3. Index Scan (IXSCAN) examines only matching documents");
-print("4. Use explain('executionStats') to analyze query performance");
-print("5. Index direction (1 or -1) doesn't matter for single field");
-print("6. Can create indexes on nested fields using dot notation");
-print("7. Indexes on array fields automatically become Multikey Indexes");
+print("\n=== 요약 ===");
+print("1. 단일 필드 인덱스는 쿼리 성능을 극적으로 향상시킵니다");
+print("2. Collection Scan (COLLSCAN)은 모든 문서를 검사합니다");
+print("3. Index Scan (IXSCAN)은 일치하는 문서만 검사합니다");
+print("4. explain('executionStats')를 사용하여 쿼리 성능을 분석합니다");
+print("5. 단일 필드의 경우 인덱스 방향(1 또는 -1)은 중요하지 않습니다");
+print("6. 점 표기법을 사용하여 중첩 필드에 인덱스를 생성할 수 있습니다");
+print("7. 배열 필드의 인덱스는 자동으로 Multikey Index가 됩니다");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 다음을 실행하세요:");
 print("  db.users.drop();");
 print("  db.profiles.drop();");
 print("  db.products.drop();");

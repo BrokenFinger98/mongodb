@@ -6,10 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Embedded document representing a physical address.
+ * 실제 주소를 나타내는 내장된 문서입니다.
  *
- * This is used as a nested document within Customer and is not a standalone collection.
- * Demonstrates the embedding pattern for one-to-one relationships in MongoDB.
+ * 이는 Customer 내에 중첩된 문서로 사용되며 독립적인 컬렉션이 아닙니다.
+ * MongoDB에서 일대일 관계에 대한 내장(embedding) 패턴을 보여줍니다.
  */
 @Data
 @Builder
@@ -18,17 +18,17 @@ import lombok.NoArgsConstructor;
 public class Address {
 
     /**
-     * City name
+     * 도시명
      */
     private String city;
 
     /**
-     * Street address including house number
+     * 건물 번호를 포함한 거리 주소
      */
     private String street;
 
     /**
-     * Postal/ZIP code
+     * 우편번호/ZIP 코드
      */
     private String zipcode;
 }

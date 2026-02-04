@@ -7,21 +7,21 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Customer repository
+ * 고객 리포지토리
  *
- * Demonstrates:
- * - Basic CRUD operations
- * - Query methods for unique fields
+ * 학습 내용:
+ * - 기본 CRUD 작업
+ * - 고유 필드를 위한 쿼리 메서드
  */
 @Repository
 public interface CustomerRepository extends MongoRepository<Customer, String> {
 
-    // Find by email (unique identifier)
+    // 이메일로 검색 (고유 식별자)
     Optional<Customer> findByEmail(String email);
 
-    // Find by name
+    // 이름으로 검색
     Optional<Customer> findByName(String name);
 
-    // Check if email exists
+    // 이메일 존재 여부 확인
     boolean existsByEmail(String email);
 }

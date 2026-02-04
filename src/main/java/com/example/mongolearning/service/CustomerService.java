@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Customer service
+ * 고객 서비스
  *
- * Demonstrates:
- * - Basic CRUD operations
- * - Validation logic
- * - Embedded document updates
- * - MongoTemplate for partial updates
+ * 학습 내용:
+ * - 기본 CRUD 연산
+ * - 유효성 검증 로직
+ * - 임베디드 문서 업데이트
+ * - 부분 업데이트를 위한 MongoTemplate 사용
  */
 @Service
 @RequiredArgsConstructor
@@ -30,8 +30,8 @@ public class CustomerService {
     private final MongoTemplate mongoTemplate;
 
     /**
-     * Create a new customer
-     * Validates email uniqueness before creation
+     * 새로운 고객 생성
+     * 생성 전 이메일 중복 검증
      */
     public Customer createCustomer(Customer customer) {
         if (customerRepository.existsByEmail(customer.getEmail())) {
@@ -43,35 +43,35 @@ public class CustomerService {
     }
 
     /**
-     * Find customer by ID
+     * ID로 고객 조회
      */
     public Optional<Customer> findById(String id) {
         return customerRepository.findById(id);
     }
 
     /**
-     * Find customer by email
+     * 이메일로 고객 조회
      */
     public Optional<Customer> findByEmail(String email) {
         return customerRepository.findByEmail(email);
     }
 
     /**
-     * Find customer by name
+     * 이름으로 고객 조회
      */
     public Optional<Customer> findByName(String name) {
         return customerRepository.findByName(name);
     }
 
     /**
-     * Find all customers
+     * 모든 고객 조회
      */
     public List<Customer> findAllCustomers() {
         return customerRepository.findAll();
     }
 
     /**
-     * Update customer information (full update)
+     * 고객 정보 업데이트 (전체 업데이트)
      */
     public Customer updateCustomer(String customerId, Customer customer) {
         Optional<Customer> existing = customerRepository.findById(customerId);
@@ -79,7 +79,7 @@ public class CustomerService {
             throw new IllegalArgumentException("Customer not found: " + customerId);
         }
 
-        // Check if email is being changed and if new email already exists
+        // 이메일 변경 시 새 이메일 중복 확인
         if (!existing.get().getEmail().equals(customer.getEmail())) {
             if (customerRepository.existsByEmail(customer.getEmail())) {
                 throw new IllegalArgumentException("Email already exists: " + customer.getEmail());
@@ -92,8 +92,8 @@ public class CustomerService {
     }
 
     /**
-     * Update customer email
-     * Demonstrates partial update using MongoTemplate
+     * 고객 이메일 업데이트
+     * MongoTemplate을 사용한 부분 업데이트 예제
      */
     public boolean updateEmail(String customerId, String newEmail) {
         if (customerRepository.existsByEmail(newEmail)) {
@@ -108,7 +108,7 @@ public class CustomerService {
     }
 
     /**
-     * Update customer phone
+     * 고객 전화번호 업데이트
      */
     public boolean updatePhone(String customerId, String newPhone) {
         Query query = new Query(Criteria.where("_id").is(customerId));
@@ -119,8 +119,8 @@ public class CustomerService {
     }
 
     /**
-     * Update customer address
-     * Demonstrates updating embedded document
+     * 고객 주소 업데이트
+     * 임베디드 문서 업데이트 예제
      */
     public boolean updateAddress(String customerId, Customer.Address newAddress) {
         Query query = new Query(Criteria.where("_id").is(customerId));
@@ -131,8 +131,8 @@ public class CustomerService {
     }
 
     /**
-     * Update specific address field
-     * Demonstrates updating nested field in embedded document
+     * 특정 주소 필드 업데이트
+     * 임베디드 문서의 중첩 필드 업데이트 예제
      */
     public boolean updateAddressCity(String customerId, String newCity) {
         Query query = new Query(Criteria.where("_id").is(customerId));
@@ -143,29 +143,29 @@ public class CustomerService {
     }
 
     /**
-     * Delete customer
+     * 고객 삭제
      */
     public void deleteCustomer(String customerId) {
         customerRepository.deleteById(customerId);
     }
 
     /**
-     * Check if customer exists by ID
+     * ID로 고객 존재 여부 확인
      */
     public boolean existsById(String customerId) {
         return customerRepository.existsById(customerId);
     }
 
     /**
-     * Check if email exists
+     * 이메일 존재 여부 확인
      */
     public boolean existsByEmail(String email) {
         return customerRepository.existsByEmail(email);
     }
 
     /**
-     * Search customers by city
-     * Demonstrates querying embedded document fields
+     * 도시별 고객 검색
+     * 임베디드 문서 필드 쿼리 예제
      */
     public List<Customer> findByCity(String city) {
         Query query = new Query(Criteria.where("address.city").is(city));
@@ -173,7 +173,7 @@ public class CustomerService {
     }
 
     /**
-     * Search customers by state
+     * 주(state)별 고객 검색
      */
     public List<Customer> findByState(String state) {
         Query query = new Query(Criteria.where("address.state").is(state));
@@ -181,7 +181,7 @@ public class CustomerService {
     }
 
     /**
-     * Search customers by name pattern (case-insensitive)
+     * 이름 패턴으로 고객 검색 (대소문자 무시)
      */
     public List<Customer> searchByName(String namePattern) {
         Query query = new Query(Criteria.where("name").regex(namePattern, "i"));

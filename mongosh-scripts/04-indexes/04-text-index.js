@@ -1,23 +1,23 @@
 /**
  * Chapter 05: Indexes - Text Index
  *
- * Learning objectives:
- * - Create text indexes for full-text search
- * - Use $text operator for searching
- * - Apply weights to prioritize fields
- * - Search with phrases and exclusions
- * - Sort results by text score (relevance)
+ * 학습 목표:
+ * - 전문 검색을 위한 텍스트 인덱스 생성
+ * - 검색을 위한 $text 연산자 사용
+ * - 필드 우선순위를 위한 가중치 적용
+ * - 구문 및 제외 검색
+ * - 텍스트 점수(관련성)로 결과 정렬
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. Prepare Test Data ===");
+print("\n=== 1. 테스트 데이터 준비 ===");
 
-// Drop and recreate articles collection
+// articles 컬렉션 삭제 및 재생성
 db.articles.drop();
 
-print("Inserting articles...");
+print("기사 삽입 중...");
 
 db.articles.insertMany([
   {
@@ -85,13 +85,13 @@ db.articles.insertMany([
   }
 ]);
 
-print("Insert completed!");
-print(`Total articles: ${db.articles.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 기사 수: ${db.articles.countDocuments()}`);
 
 
-print("\n=== 2. Create Text Index ===");
+print("\n=== 2. 텍스트 인덱스 생성 ===");
 
-// Create text index on title and content fields
+// title과 content 필드에 텍스트 인덱스 생성
 db.articles.createIndex(
   {
     title: "text",
@@ -102,93 +102,93 @@ db.articles.createIndex(
   }
 );
 
-print("Text index created on 'title' and 'content' fields");
+print("'title'과 'content' 필드에 텍스트 인덱스 생성됨");
 printjson(db.articles.getIndexes().find(idx => idx.name === "article_text_index"));
 
 
-print("\n=== 3. Basic Text Search ===");
+print("\n=== 3. 기본 텍스트 검색 ===");
 
-// Search for "인덱스"
-print("\n1. Search for '인덱스':");
+// "인덱스" 검색
+print("\n1. '인덱스' 검색:");
 const search1 = db.articles.find({ $text: { $search: "인덱스" } });
-print(`   Results: ${search1.count()}`);
+print(`   결과: ${search1.count()}`);
 search1.forEach(doc => {
   print(`   - ${doc.title}`);
 });
 
-// Search for "MongoDB 성능"
-print("\n2. Search for 'MongoDB 성능':");
+// "MongoDB 성능" 검색
+print("\n2. 'MongoDB 성능' 검색:");
 const search2 = db.articles.find({ $text: { $search: "MongoDB 성능" } });
-print(`   Results: ${search2.count()}`);
+print(`   결과: ${search2.count()}`);
 search2.forEach(doc => {
   print(`   - ${doc.title}`);
 });
 
-// Note: Text search finds documents containing ANY of the words
+// 참고: 텍스트 검색은 단어 중 하나라도 포함된 문서를 찾음
 
 
-print("\n=== 4. Phrase Search ===");
+print("\n=== 4. 구문 검색 ===");
 
-// Exact phrase search using double quotes
-print("\n3. Phrase search: '\"Text Index\"'");
+// 큰따옴표를 사용한 정확한 구문 검색
+print("\n3. 구문 검색: '\"Text Index\"'");
 const phraseSearch = db.articles.find({ $text: { $search: "\"Text Index\"" } });
-print(`   Results: ${phraseSearch.count()}`);
+print(`   결과: ${phraseSearch.count()}`);
 phraseSearch.forEach(doc => {
   print(`   - ${doc.title}`);
 });
 
-print("\nNote: Use double quotes for exact phrase matching");
+print("\n참고: 정확한 구문 매칭을 위해 큰따옴표 사용");
 
 
-print("\n=== 5. Exclude Words ===");
+print("\n=== 5. 단어 제외 ===");
 
-// Search with exclusion using minus sign
-print("\n4. Search 'MongoDB -Spring' (exclude Spring):");
+// 빼기 기호를 사용한 제외 검색
+print("\n4. 'MongoDB -Spring' 검색 (Spring 제외):");
 const excludeSearch = db.articles.find({ $text: { $search: "MongoDB -Spring" } });
-print(`   Results: ${excludeSearch.count()}`);
+print(`   결과: ${excludeSearch.count()}`);
 excludeSearch.forEach(doc => {
   print(`   - ${doc.title}`);
 });
 
-print("\nNote: Use minus sign (-) to exclude words");
+print("\n참고: 단어를 제외하려면 빼기 기호(-) 사용");
 
 
-print("\n=== 6. Text Score (Relevance) ===");
+print("\n=== 6. 텍스트 점수 (관련성) ===");
 
-// Get text score and sort by relevance
-print("\n5. Search 'MongoDB 인덱스' sorted by relevance:");
+// 텍스트 점수 가져오기 및 관련성으로 정렬
+print("\n5. 'MongoDB 인덱스' 검색 후 관련성으로 정렬:");
 const scoreSearch = db.articles.find(
   { $text: { $search: "MongoDB 인덱스" } },
   { score: { $meta: "textScore" } }
 ).sort({ score: { $meta: "textScore" } });
 
 scoreSearch.forEach(doc => {
-  print(`   - [Score: ${doc.score.toFixed(2)}] ${doc.title}`);
+  print(`   - [점수: ${doc.score.toFixed(2)}] ${doc.title}`);
 });
 
-print("\nNote: Higher score means more relevant");
+print("\n참고: 점수가 높을수록 더 관련성이 높음");
 
 
-print("\n=== 7. Combine Text Search with Other Filters ===");
+print("\n=== 7. 텍스트 검색과 다른 필터 결합 ===");
 
-// Combine $text with other query conditions
-print("\n6. Search 'MongoDB' in 'database' category:");
+// $text를 다른 쿼리 조건과 결합
+print("\n6. 'database' 카테고리에서 'MongoDB' 검색:");
 const combinedSearch = db.articles.find({
   $text: { $search: "MongoDB" },
   category: "database"
 });
-print(`   Results: ${combinedSearch.count()}`);
+print(`   결과: ${combinedSearch.count()}`);
 combinedSearch.forEach(doc => {
   print(`   - ${doc.title} (${doc.category})`);
 });
 
 
-print("\n=== 8. Text Index with Weights ===");
+print("\n=== 8. 가중치가 있는 텍스트 인덱스 ===");
 
-// Drop existing text index
+// 기존 텍스트 인덱스 삭제
 db.articles.dropIndex("article_text_index");
 
-// Create text index with weights (title is more important)
+// 가중치가 있는 텍스트 인덱스 생성 (title이 더 중요함)
 db.articles.createIndex(
   {
     title: "text",
@@ -196,19 +196,19 @@ db.articles.createIndex(
   },
   {
     weights: {
-      title: 10,     // Title is 2x more important than content
+      title: 10,     // title이 content보다 2배 더 중요
       content: 5
     },
     name: "article_weighted_index"
   }
 );
 
-print("\nText index with weights created:");
-print("  title:   weight 10");
-print("  content: weight 5");
+print("\n가중치가 있는 텍스트 인덱스 생성됨:");
+print("  title:   가중치 10");
+print("  content: 가중치 5");
 
-// Compare scores
-print("\n7. Search '인덱스' with weighted index:");
+// 점수 비교
+print("\n7. 가중치가 적용된 인덱스로 '인덱스' 검색:");
 const weightedSearch = db.articles.find(
   { $text: { $search: "인덱스" } },
   { score: { $meta: "textScore" } }
@@ -216,18 +216,18 @@ const weightedSearch = db.articles.find(
 
 weightedSearch.forEach(doc => {
   const inTitle = doc.title.includes("인덱스") ? "✓" : "✗";
-  print(`   - [Score: ${doc.score.toFixed(2)}] ${doc.title} (in title: ${inTitle})`);
+  print(`   - [점수: ${doc.score.toFixed(2)}] ${doc.title} (제목에 포함: ${inTitle})`);
 });
 
-print("\nNote: Articles with '인덱스' in title have higher scores");
+print("\n참고: 제목에 '인덱스'가 있는 기사가 더 높은 점수를 가짐");
 
 
-print("\n=== 9. Multi-field Text Index ===");
+print("\n=== 9. 다중 필드 텍스트 인덱스 ===");
 
-// Drop existing text index
+// 기존 텍스트 인덱스 삭제
 db.articles.dropIndex("article_weighted_index");
 
-// Create text index on multiple fields including tags
+// tags를 포함한 여러 필드에 텍스트 인덱스 생성
 db.articles.createIndex(
   {
     title: "text",
@@ -244,47 +244,47 @@ db.articles.createIndex(
   }
 );
 
-print("\nMulti-field text index created:");
-print("  title:   weight 10");
-print("  tags:    weight 5");
-print("  content: weight 3");
+print("\n다중 필드 텍스트 인덱스 생성됨:");
+print("  title:   가중치 10");
+print("  tags:    가중치 5");
+print("  content: 가중치 3");
 
-print("\n8. Search 'performance' (in tags):");
+print("\n8. 'performance' 검색 (태그에서):");
 const tagsSearch = db.articles.find(
   { $text: { $search: "performance" } },
   { score: { $meta: "textScore" } }
 ).sort({ score: { $meta: "textScore" } });
 
 tagsSearch.forEach(doc => {
-  print(`   - [Score: ${doc.score.toFixed(2)}] ${doc.title}`);
-  print(`     Tags: ${doc.tags.join(", ")}`);
+  print(`   - [점수: ${doc.score.toFixed(2)}] ${doc.title}`);
+  print(`     태그: ${doc.tags.join(", ")}`);
 });
 
 
-print("\n=== 10. Text Index Limitations ===");
+print("\n=== 10. 텍스트 인덱스 제한사항 ===");
 
-print("\nImportant limitations:");
-print("1. Only ONE text index per collection");
-print("2. Case-insensitive search");
-print("3. Language-specific stemming (limited for Korean)");
-print("4. Cannot combine with other special index types (geo, etc.)");
-print("5. Cannot use text search with $or operator efficiently");
+print("\n중요한 제한사항:");
+print("1. 컬렉션당 텍스트 인덱스는 하나만 가능");
+print("2. 대소문자 구분 없는 검색");
+print("3. 언어별 형태소 분석 (한국어는 제한적)");
+print("4. 다른 특수 인덱스 타입(geo 등)과 결합 불가");
+print("5. $or 연산자와 텍스트 검색을 효율적으로 결합할 수 없음");
 
-// Verify only one text index allowed
-print("\nTrying to create second text index...");
+// 텍스트 인덱스는 하나만 허용되는지 확인
+print("\n두 번째 텍스트 인덱스 생성 시도 중...");
 try {
   db.articles.createIndex({ author: "text" });
-  print("ERROR: Should have failed!");
+  print("ERROR: 실패해야 함!");
 } catch (e) {
-  print(`✓ Expected error: ${e.message}`);
+  print(`✓ 예상된 오류: ${e.message}`);
 }
 
 
-print("\n=== 11. Text Search Performance ===");
+print("\n=== 11. 텍스트 검색 성능 ===");
 
-// Create large collection for performance test
+// 성능 테스트를 위한 대규모 컬렉션 생성
 db.largeArticles.drop();
-print("\nCreating 10,000 articles for performance test...");
+print("\n성능 테스트를 위해 10,000개의 기사 생성 중...");
 
 const largeArticles = [];
 const keywords = ["MongoDB", "인덱스", "성능", "최적화", "데이터베이스", "쿼리", "검색"];
@@ -311,49 +311,49 @@ if (largeArticles.length > 0) {
   db.largeArticles.insertMany(largeArticles);
 }
 
-// Search WITHOUT text index
-print("\nSearch WITHOUT text index:");
+// 텍스트 인덱스 없이 검색
+print("\n텍스트 인덱스 없이 검색:");
 const beforeIndex = db.largeArticles.find({ title: /MongoDB/i })
   .explain("executionStats");
-print(`  Stage: ${beforeIndex.executionStats.executionStages.stage}`);
-print(`  Time: ${beforeIndex.executionStats.executionTimeMillis}ms`);
-print(`  Docs Examined: ${beforeIndex.executionStats.totalDocsExamined}`);
+print(`  단계: ${beforeIndex.executionStats.executionStages.stage}`);
+print(`  시간: ${beforeIndex.executionStats.executionTimeMillis}ms`);
+print(`  검사한 문서: ${beforeIndex.executionStats.totalDocsExamined}`);
 
-// Create text index
+// 텍스트 인덱스 생성
 db.largeArticles.createIndex({ title: "text", content: "text" });
 
-// Search WITH text index
-print("\nSearch WITH text index:");
+// 텍스트 인덱스와 함께 검색
+print("\n텍스트 인덱스와 함께 검색:");
 const afterIndex = db.largeArticles.find({ $text: { $search: "MongoDB" } })
   .explain("executionStats");
-print(`  Stage: ${afterIndex.executionStats.executionStages.stage}`);
-print(`  Time: ${afterIndex.executionStats.executionTimeMillis}ms`);
-print(`  Docs Examined: ${afterIndex.executionStats.totalDocsExamined}`);
+print(`  단계: ${afterIndex.executionStats.executionStages.stage}`);
+print(`  시간: ${afterIndex.executionStats.executionTimeMillis}ms`);
+print(`  검사한 문서: ${afterIndex.executionStats.totalDocsExamined}`);
 
 
-print("\n=== 12. Best Practices ===");
+print("\n=== 12. 모범 사례 ===");
 
-print("\n1. Use text index for full-text search functionality");
-print("2. Set appropriate weights for different fields");
-print("3. Combine with regular indexes for filtered searches");
-print("4. Use phrase search (\"\") for exact matches");
-print("5. Sort by textScore for relevance ranking");
-print("6. Consider external search engines (Elasticsearch) for complex needs");
-print("7. Korean language support is limited (word-based, not morpheme-based)");
-
-
-print("\n=== Summary ===");
-print("1. Text Index enables full-text search on text fields");
-print("2. Use $text operator with $search for queries");
-print("3. Only ONE text index per collection");
-print("4. Set weights to prioritize important fields");
-print("5. Phrase search: \"exact phrase\"");
-print("6. Exclude words: -word");
-print("7. Sort by textScore for relevance");
-print("8. Combine with other query filters");
+print("\n1. 전문 검색 기능을 위해 텍스트 인덱스 사용");
+print("2. 다른 필드에 적절한 가중치 설정");
+print("3. 필터링된 검색을 위해 일반 인덱스와 결합");
+print("4. 정확한 매칭을 위해 구문 검색(\"\") 사용");
+print("5. 관련성 순위를 위해 textScore로 정렬");
+print("6. 복잡한 요구사항에는 외부 검색 엔진(Elasticsearch) 고려");
+print("7. 한국어 지원은 제한적 (단어 기반, 형태소 기반 아님)");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 요약 ===");
+print("1. 텍스트 인덱스는 텍스트 필드에 대한 전문 검색을 가능하게 함");
+print("2. 쿼리에는 $search와 함께 $text 연산자 사용");
+print("3. 컬렉션당 텍스트 인덱스는 하나만 가능");
+print("4. 중요한 필드의 우선순위를 위해 가중치 설정");
+print("5. 구문 검색: \"정확한 구문\"");
+print("6. 단어 제외: -단어");
+print("7. 관련성을 위해 textScore로 정렬");
+print("8. 다른 쿼리 필터와 결합");
+
+
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 실행:");
 print("  db.articles.drop();");
 print("  db.largeArticles.drop();");

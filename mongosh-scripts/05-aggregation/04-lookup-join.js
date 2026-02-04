@@ -1,14 +1,14 @@
 /**
- * 04. $lookup - JOIN Operations
+ * 04. $lookup - JOIN 연산
  *
- * Learning objectives:
- * - $lookup: Join collections (equivalent to SQL JOIN)
- * - Left outer join pattern
- * - Joining multiple collections
- * - Nested lookups
- * - Performance considerations
+ * 학습 목표:
+ * - $lookup: 컬렉션 조인 (SQL JOIN과 동일)
+ * - Left outer join 패턴
+ * - 여러 컬렉션 조인
+ * - 중첩 lookup
+ * - 성능 고려사항
  *
- * SQL comparison:
+ * SQL 비교:
  * SELECT * FROM orders LEFT JOIN customers ON orders.customerId = customers._id
  * ->
  * db.orders.aggregate([
@@ -22,19 +22,19 @@
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 데이터 정리
 db.orders.drop();
 db.customers.drop();
 db.products.drop();
 db.reviews.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.customers.insertMany([
     { _id: "C001", name: "Alice", email: "alice@test.com", city: "Seoul", status: "active" },
@@ -119,33 +119,33 @@ db.reviews.insertMany([
     { _id: "R005", productId: "P004", customerId: "C001", rating: 5, comment: "Perfect monitor", date: new Date("2024-03-10") }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $lookup - Join orders with customers
+// Example 1: 기본 $lookup - 주문과 고객 조인
 // ============================================================
 
-print("\n=== Example 1: Basic lookup - Orders with customer info ===");
-print("SQL equivalent: SELECT * FROM orders LEFT JOIN customers ON orders.customerId = customers._id\n");
+print("\n=== Example 1: 기본 lookup - 고객 정보가 포함된 주문 ===");
+print("SQL 동일 구문: SELECT * FROM orders LEFT JOIN customers ON orders.customerId = customers._id\n");
 
 db.orders.aggregate([
     {
         $lookup: {
-            from: "customers",           // Collection to join
-            localField: "customerId",    // Field in orders
-            foreignField: "_id",         // Field in customers
-            as: "customerInfo"           // Output array field name
+            from: "customers",           // 조인할 컬렉션
+            localField: "customerId",    // orders의 필드
+            foreignField: "_id",         // customers의 필드
+            as: "customerInfo"           // 출력 배열 필드 이름
         }
     },
     { $limit: 2 }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: Unwind lookup results (1-to-1 relationship)
+// Example 2: lookup 결과 펼치기 (1:1 관계)
 // ============================================================
 
-print("\n=== Example 2: Unwind customer info (convert array to object) ===");
-print("Convert customerInfo from array to single object\n");
+print("\n=== Example 2: 고객 정보 펼치기 (배열을 객체로 변환) ===");
+print("customerInfo를 배열에서 단일 객체로 변환\n");
 
 db.orders.aggregate([
     {
@@ -157,7 +157,7 @@ db.orders.aggregate([
         }
     },
     {
-        $unwind: "$customerInfo"        // Convert array to object
+        $unwind: "$customerInfo"        // 배열을 객체로 변환
     },
     {
         $project: {
@@ -172,11 +172,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: Lookup from the other side (customers to orders)
+// Example 3: 반대 방향 lookup (고객에서 주문으로)
 // ============================================================
 
-print("\n=== Example 3: Customers with their orders ===");
-print("SQL equivalent: SELECT * FROM customers LEFT JOIN orders ON customers._id = orders.customerId\n");
+print("\n=== Example 3: 고객과 그들의 주문 ===");
+print("SQL 동일 구문: SELECT * FROM customers LEFT JOIN orders ON customers._id = orders.customerId\n");
 
 db.customers.aggregate([
     {
@@ -191,21 +191,21 @@ db.customers.aggregate([
         $project: {
             name: 1,
             email: 1,
-            orderCount: { $size: "$orders" },        // Count orders
-            totalSpent: { $sum: "$orders.totalAmount" }  // Sum amounts
+            orderCount: { $size: "$orders" },        // 주문 수 계산
+            totalSpent: { $sum: "$orders.totalAmount" }  // 금액 합계
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: Multiple lookups (chain joins)
+// Example 4: 여러 개의 lookup (체인 조인)
 // ============================================================
 
-print("\n=== Example 4: Orders with customer and product details ===");
-print("Join multiple collections in sequence\n");
+print("\n=== Example 4: 고객과 제품 세부정보가 포함된 주문 ===");
+print("여러 컬렉션을 순차적으로 조인\n");
 
 db.orders.aggregate([
-    // Join with customers
+    // 고객과 조인
     {
         $lookup: {
             from: "customers",
@@ -215,9 +215,9 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$customer" },
-    // Unwind items to join each item with products
+    // 아이템을 펼쳐서 각 아이템을 제품과 조인
     { $unwind: "$items" },
-    // Join with products
+    // 제품과 조인
     {
         $lookup: {
             from: "products",
@@ -242,17 +242,17 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: Advanced lookup with pipeline
+// Example 5: 파이프라인이 포함된 고급 lookup
 // ============================================================
 
-print("\n=== Example 5: Lookup with pipeline (filtering joined data) ===");
-print("Use pipeline to filter and transform joined documents\n");
+print("\n=== Example 5: 파이프라인이 포함된 lookup (조인된 데이터 필터링) ===");
+print("파이프라인을 사용해 조인된 문서를 필터링하고 변환\n");
 
 db.customers.aggregate([
     {
         $lookup: {
             from: "orders",
-            let: { custId: "$_id" },     // Define variable
+            let: { custId: "$_id" },     // 변수 정의
             pipeline: [
                 {
                     $match: {
@@ -286,11 +286,11 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: Products with reviews
+// Example 6: 제품과 리뷰
 // ============================================================
 
-print("\n=== Example 6: Products with their reviews ===");
-print("Join products with reviews (1-to-many)\n");
+print("\n=== Example 6: 제품과 그들의 리뷰 ===");
+print("제품을 리뷰와 조인 (1:다)\n");
 
 db.products.aggregate([
     {
@@ -323,11 +323,11 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: Self-lookup (hierarchical data)
+// Example 7: Self-lookup (계층적 데이터)
 // ============================================================
 
-print("\n=== Example 7: Find customers from same city ===");
-print("Self-join to find related documents\n");
+print("\n=== Example 7: 같은 도시의 고객 찾기 ===");
+print("Self-join으로 관련 문서 찾기\n");
 
 db.customers.aggregate([
     {
@@ -340,7 +340,7 @@ db.customers.aggregate([
                         $expr: {
                             $and: [
                                 { $eq: ["$city", "$$city"] },
-                                { $ne: ["$_id", "$$custId"] }  // Exclude self
+                                { $ne: ["$_id", "$$custId"] }  // 자기 자신 제외
                             ]
                         }
                     }
@@ -354,7 +354,7 @@ db.customers.aggregate([
     },
     {
         $match: {
-            "sameCityCustomers.0": { $exists: true }  // Only customers with others in same city
+            "sameCityCustomers.0": { $exists: true }  // 같은 도시에 다른 고객이 있는 경우만
         }
     },
     {
@@ -367,11 +367,11 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: Lookup with aggregation in pipeline
+// Example 8: 파이프라인 내에서 집계가 포함된 lookup
 // ============================================================
 
-print("\n=== Example 8: Customers with order statistics ===");
-print("Calculate aggregated data in lookup pipeline\n");
+print("\n=== Example 8: 주문 통계가 포함된 고객 ===");
+print("lookup 파이프라인에서 집계 데이터 계산\n");
 
 db.customers.aggregate([
     {
@@ -406,14 +406,14 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Many-to-many relationship
+// Example 9: 다대다 관계
 // ============================================================
 
-print("\n=== Example 9: Customers with products they ordered ===");
-print("Navigate through order items to find products\n");
+print("\n=== Example 9: 고객이 주문한 제품 ===");
+print("주문 아이템을 통해 제품 찾기\n");
 
 db.customers.aggregate([
-    // Join orders
+    // 주문 조인
     {
         $lookup: {
             from: "orders",
@@ -422,10 +422,10 @@ db.customers.aggregate([
             as: "orders"
         }
     },
-    // Unwind orders and items
+    // 주문과 아이템 펼치기
     { $unwind: "$orders" },
     { $unwind: "$orders.items" },
-    // Join products
+    // 제품 조인
     {
         $lookup: {
             from: "products",
@@ -435,7 +435,7 @@ db.customers.aggregate([
         }
     },
     { $unwind: "$product" },
-    // Group back by customer
+    // 고객별로 다시 그룹화
     {
         $group: {
             _id: "$_id",
@@ -462,16 +462,16 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: Filter before lookup (performance optimization)
+// Example 10: lookup 전 필터링 (성능 최적화)
 // ============================================================
 
-print("\n=== Example 10: Performance tip - Filter before lookup ===");
-print("Reduce documents before expensive join operation\n");
+print("\n=== Example 10: 성능 팁 - lookup 전 필터링 ===");
+print("비용이 많이 드는 조인 작업 전에 문서 수 줄이기\n");
 
 db.orders.aggregate([
-    // Filter first (reduces documents to join)
+    // 먼저 필터링 (조인할 문서 수 감소)
     { $match: { status: "completed", totalAmount: { $gte: 100000 } } },
-    // Then lookup
+    // 그 다음 lookup
     {
         $lookup: {
             from: "customers",
@@ -493,15 +493,15 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Nested lookup (3-way join)
+// Example 11: 중첩 lookup (3-way 조인)
 // ============================================================
 
-print("\n=== Example 11: Orders with customer and product reviews ===");
-print("Triple join: orders -> products -> reviews\n");
+print("\n=== Example 11: 고객과 제품 리뷰가 포함된 주문 ===");
+print("3중 조인: orders -> products -> reviews\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
-    // Join customers
+    // 고객 조인
     {
         $lookup: {
             from: "customers",
@@ -512,14 +512,14 @@ db.orders.aggregate([
     },
     { $unwind: "$customer" },
     { $unwind: "$items" },
-    // Join products with nested reviews lookup
+    // 중첩된 리뷰 lookup이 포함된 제품 조인
     {
         $lookup: {
             from: "products",
             let: { prodId: "$items.productId" },
             pipeline: [
                 { $match: { $expr: { $eq: ["$_id", "$$prodId"] } } },
-                // Nested lookup for reviews
+                // 리뷰에 대한 중첩 lookup
                 {
                     $lookup: {
                         from: "reviews",
@@ -555,19 +555,19 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Find all products that have been ordered, with:");
-print("  1. Product name and category");
-print("  2. Total quantity sold");
-print("  3. Number of different customers who bought it");
-print("  4. Average rating from reviews\n");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 주문된 모든 제품을 다음 정보와 함께 찾기:");
+print("  1. 제품명과 카테고리");
+print("  2. 총 판매 수량");
+print("  3. 구매한 고유 고객 수");
+print("  4. 리뷰의 평균 평점\n");
+print("해답:\n");
 
 db.products.aggregate([
-    // Lookup orders containing this product
+    // 이 제품을 포함하는 주문 lookup
     {
         $lookup: {
             from: "orders",
@@ -586,7 +586,7 @@ db.products.aggregate([
             as: "orderStats"
         }
     },
-    // Lookup reviews
+    // 리뷰 lookup
     {
         $lookup: {
             from: "reviews",
@@ -595,7 +595,7 @@ db.products.aggregate([
             as: "reviews"
         }
     },
-    // Only products that have been ordered
+    // 주문된 제품만
     { $match: { "orderStats.0": { $exists: true } } },
     { $unwind: "$orderStats" },
     {
@@ -612,4 +612,4 @@ db.products.aggregate([
     { $sort: { totalQuantitySold: -1 } }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

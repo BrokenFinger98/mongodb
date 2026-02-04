@@ -1,24 +1,24 @@
 /**
  * Chapter 05: Indexes - Index Management
  *
- * Learning objectives:
- * - List and inspect indexes
- * - Create indexes with various options
- * - Drop and rebuild indexes
- * - Understand index properties (unique, sparse, partial)
- * - Monitor index usage and size
- * - Manage index performance
+ * 학습 목표:
+ * - 인덱스 나열 및 검사
+ * - 다양한 옵션으로 인덱스 생성
+ * - 인덱스 삭제 및 재구축
+ * - 인덱스 속성 이해 (unique, sparse, partial)
+ * - 인덱스 사용량 및 크기 모니터링
+ * - 인덱스 성능 관리
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. Prepare Test Data ===");
+print("\n=== 1. 테스트 데이터 준비 ===");
 
-// Drop and recreate collection
+// 컬렉션 삭제 및 재생성
 db.products.drop();
 
-print("Inserting products...");
+print("제품 삽입 중...");
 
 const products = [];
 for (let i = 1; i <= 10000; i++) {
@@ -28,8 +28,8 @@ for (let i = 1; i <= 10000; i++) {
     category: ["electronics", "clothing", "books", "toys", "sports"][i % 5],
     price: Math.floor(Math.random() * 500000) + 10000,
     stock: Math.floor(Math.random() * 100),
-    active: i % 10 !== 0,  // 90% active, 10% inactive
-    email: i % 2 === 0 ? `product${i}@test.com` : null,  // 50% have email
+    active: i % 10 !== 0,  // 90% 활성, 10% 비활성
+    email: i % 2 === 0 ? `product${i}@test.com` : null,  // 50%가 이메일 보유
     createdAt: new Date(2024, 0, 1 + (i % 365))
   });
 
@@ -42,94 +42,94 @@ if (products.length > 0) {
   db.products.insertMany(products);
 }
 
-print("Insert completed!");
-print(`Total products: ${db.products.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 제품 수: ${db.products.countDocuments()}`);
 
 
-print("\n=== 2. List All Indexes ===");
+print("\n=== 2. 모든 인덱스 나열 ===");
 
-print("\nMethod 1: getIndexes()");
+print("\n방법 1: getIndexes()");
 const indexes = db.products.getIndexes();
 printjson(indexes);
 
-print("\nMethod 2: Custom format");
-print("Index Name               Key Pattern                          Unique  Sparse");
+print("\n방법 2: 사용자 정의 형식");
+print("인덱스 이름              키 패턴                              Unique  Sparse");
 print("───────────────────────  ───────────────────────────────────  ──────  ──────");
 indexes.forEach(idx => {
   const name = (idx.name + " ".repeat(24)).substring(0, 24);
   const key = (JSON.stringify(idx.key) + " ".repeat(36)).substring(0, 36);
-  const unique = idx.unique ? "Yes" : "No ";
-  const sparse = idx.sparse ? "Yes" : "No ";
+  const unique = idx.unique ? "예" : "아니오";
+  const sparse = idx.sparse ? "예" : "아니오";
   print(`${name} ${key} ${unique}     ${sparse}`);
 });
 
 
-print("\n=== 3. Create Basic Indexes ===");
+print("\n=== 3. 기본 인덱스 생성 ===");
 
-// Single field index
+// 단일 필드 인덱스
 db.products.createIndex({ category: 1 }, { name: "category_idx" });
-print("✓ Created: category_idx");
+print("✓ 생성됨: category_idx");
 
-// Compound index
+// 복합 인덱스
 db.products.createIndex({ category: 1, price: -1 }, { name: "category_price_idx" });
-print("✓ Created: category_price_idx");
+print("✓ 생성됨: category_price_idx");
 
-// Descending index
+// 내림차순 인덱스
 db.products.createIndex({ createdAt: -1 }, { name: "created_desc_idx" });
-print("✓ Created: created_desc_idx");
+print("✓ 생성됨: created_desc_idx");
 
-print("\nCurrent indexes:");
+print("\n현재 인덱스:");
 db.products.getIndexes().forEach(idx => {
   print(`  - ${idx.name}: ${JSON.stringify(idx.key)}`);
 });
 
 
-print("\n=== 4. Unique Index ===");
+print("\n=== 4. 유니크 인덱스 ===");
 
-print("\nCreating unique index on productId...");
+print("\nproductId에 유니크 인덱스 생성 중...");
 db.products.createIndex({ productId: 1 }, { unique: true, name: "productId_unique" });
 
-print("✓ Unique index created");
+print("✓ 유니크 인덱스 생성됨");
 
-// Try to insert duplicate
-print("\nTrying to insert duplicate productId...");
+// 중복 삽입 시도
+print("\n중복된 productId 삽입 시도 중...");
 try {
   db.products.insertOne({
-    productId: "PROD00001",  // Duplicate
+    productId: "PROD00001",  // 중복
     name: "Duplicate Product"
   });
-  print("ERROR: Should have failed!");
+  print("ERROR: 실패해야 함!");
 } catch (e) {
-  print(`✓ Expected error: ${e.message}`);
-  print("  Unique constraint prevents duplicates");
+  print(`✓ 예상된 오류: ${e.message}`);
+  print("  유니크 제약이 중복을 방지함");
 }
 
 
-print("\n=== 5. Sparse Index ===");
+print("\n=== 5. 스파스 인덱스 ===");
 
-print("\nSparse Index: Only indexes documents where field EXISTS");
+print("\n스파스 인덱스: 필드가 존재하는 문서만 인덱싱");
 
-// Create sparse index
+// 스파스 인덱스 생성
 db.products.createIndex({ email: 1 }, { sparse: true, name: "email_sparse" });
 
-print("✓ Sparse index created on 'email'");
+print("✓ 'email'에 스파스 인덱스 생성됨");
 
-// Count documents
+// 문서 카운트
 const totalDocs = db.products.countDocuments();
 const docsWithEmail = db.products.countDocuments({ email: { $exists: true, $ne: null } });
 
-print(`\nTotal documents:          ${totalDocs}`);
-print(`Documents with email:     ${docsWithEmail}`);
-print(`Documents without email:  ${totalDocs - docsWithEmail}`);
+print(`\n전체 문서:              ${totalDocs}`);
+print(`이메일이 있는 문서:     ${docsWithEmail}`);
+print(`이메일이 없는 문서:     ${totalDocs - docsWithEmail}`);
 print("");
-print("Sparse index only contains entries for documents with email field");
+print("스파스 인덱스는 이메일 필드가 있는 문서의 항목만 포함");
 
 
-print("\n=== 6. Partial Index ===");
+print("\n=== 6. 부분 인덱스 ===");
 
-print("\nPartial Index: Indexes only documents matching filter expression");
+print("\n부분 인덱스: 필터 표현식과 일치하는 문서만 인덱싱");
 
-// Create partial index (only active products)
+// 부분 인덱스 생성 (활성 제품만)
 db.products.createIndex(
   { name: 1 },
   {
@@ -138,190 +138,190 @@ db.products.createIndex(
   }
 );
 
-print("✓ Partial index created (only active products)");
+print("✓ 부분 인덱스 생성됨 (활성 제품만)");
 
 const activeDocs = db.products.countDocuments({ active: true });
 const inactiveDocs = db.products.countDocuments({ active: false });
 
-print(`\nActive products:    ${activeDocs} (indexed)`);
-print(`Inactive products:  ${inactiveDocs} (not indexed)`);
+print(`\n활성 제품:    ${activeDocs} (인덱싱됨)`);
+print(`비활성 제품:  ${inactiveDocs} (인덱싱 안됨)`);
 
-// Query active products (uses partial index)
-print("\nQuery active products:");
+// 활성 제품 쿼리 (부분 인덱스 사용)
+print("\n활성 제품 쿼리:");
 const activeQuery = db.products.find({ name: "Product 100", active: true })
   .explain("executionStats");
-print(`  Stage: ${activeQuery.executionStats.executionStages.stage}`);
+print(`  단계: ${activeQuery.executionStats.executionStages.stage}`);
 if (activeQuery.executionStats.executionStages.inputStage) {
-  print(`  Index: ${activeQuery.executionStats.executionStages.inputStage.indexName}`);
+  print(`  인덱스: ${activeQuery.executionStats.executionStages.inputStage.indexName}`);
 }
 
-// Query inactive products (cannot use partial index)
-print("\nQuery inactive products (cannot use partial index):");
+// 비활성 제품 쿼리 (부분 인덱스를 사용할 수 없음)
+print("\n비활성 제품 쿼리 (부분 인덱스를 사용할 수 없음):");
 const inactiveQuery = db.products.find({ name: "Product 100", active: false })
   .explain("executionStats");
-print(`  Stage: ${inactiveQuery.executionStats.executionStages.stage}`);
+print(`  단계: ${inactiveQuery.executionStats.executionStages.stage}`);
 
 
-print("\n=== 7. TTL Index ===");
+print("\n=== 7. TTL 인덱스 ===");
 
-// Create sessions collection with TTL index
+// TTL 인덱스로 세션 컬렉션 생성
 db.sessions.drop();
 db.sessions.createIndex(
   { createdAt: 1 },
-  { expireAfterSeconds: 3600, name: "session_ttl" }  // 1 hour
+  { expireAfterSeconds: 3600, name: "session_ttl" }  // 1시간
 );
 
-print("✓ TTL index created on sessions collection");
-print("  Documents will expire after 3600 seconds (1 hour)");
+print("✓ sessions 컬렉션에 TTL 인덱스 생성됨");
+print("  문서는 3600초(1시간) 후 만료됨");
 
 
-print("\n=== 8. Text Index ===");
+print("\n=== 8. 텍스트 인덱스 ===");
 
-// Create text index
+// 텍스트 인덱스 생성
 db.products.createIndex(
   { name: "text", category: "text" },
   { name: "product_text_idx" }
 );
 
-print("✓ Text index created on name and category");
+print("✓ name과 category에 텍스트 인덱스 생성됨");
 
-// Test text search
+// 텍스트 검색 테스트
 const textSearchResults = db.products.find({ $text: { $search: "Product 100" } }).limit(5);
-print(`\nText search results: ${textSearchResults.count()}`);
+print(`\n텍스트 검색 결과: ${textSearchResults.count()}`);
 
 
-print("\n=== 9. Background Index (Historical) ===");
+print("\n=== 9. 백그라운드 인덱스 (과거) ===");
 
-print("\nBackground Index Build:");
-print("  MongoDB < 5.0: Specify { background: true }");
-print("  MongoDB >= 5.0: All index builds are non-blocking by default");
+print("\n백그라운드 인덱스 빌드:");
+print("  MongoDB < 5.0: { background: true } 지정");
+print("  MongoDB >= 5.0: 모든 인덱스 빌드는 기본적으로 논블로킹");
 print("");
-print("Example (MongoDB < 5.0):");
+print("예제 (MongoDB < 5.0):");
 print("  db.collection.createIndex({ field: 1 }, { background: true })");
 print("");
-print("MongoDB 5.0+: No need to specify background option");
+print("MongoDB 5.0+: 백그라운드 옵션 지정 불필요");
 
 
-print("\n=== 10. Index Statistics ===");
+print("\n=== 10. 인덱스 통계 ===");
 
-print("\nCollection statistics:");
+print("\n컬렉션 통계:");
 const stats = db.products.stats();
 
-print(`  Document count:  ${stats.count}`);
-print(`  Storage size:    ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
-print(`  Index count:     ${stats.nindexes}`);
-print(`  Total index size: ${(stats.totalIndexSize / 1024 / 1024).toFixed(2)} MB`);
+print(`  문서 수:        ${stats.count}`);
+print(`  저장 크기:      ${(stats.size / 1024 / 1024).toFixed(2)} MB`);
+print(`  인덱스 수:      ${stats.nindexes}`);
+print(`  전체 인덱스 크기: ${(stats.totalIndexSize / 1024 / 1024).toFixed(2)} MB`);
 
-print("\nIndex sizes:");
+print("\n인덱스 크기:");
 Object.keys(stats.indexSizes).forEach(indexName => {
   const sizeKB = (stats.indexSizes[indexName] / 1024).toFixed(2);
   print(`  ${indexName}: ${sizeKB} KB`);
 });
 
 
-print("\n=== 11. Drop Index ===");
+print("\n=== 11. 인덱스 삭제 ===");
 
-print("\nDropping indexes...");
+print("\n인덱스 삭제 중...");
 
-// Method 1: Drop by name
+// 방법 1: 이름으로 삭제
 db.products.dropIndex("category_idx");
-print("✓ Dropped index: category_idx");
+print("✓ 인덱스 삭제됨: category_idx");
 
-// Method 2: Drop by key pattern
+// 방법 2: 키 패턴으로 삭제
 db.products.dropIndex({ createdAt: -1 });
-print("✓ Dropped index: created_desc_idx");
+print("✓ 인덱스 삭제됨: created_desc_idx");
 
-// Verify
-print("\nRemaining indexes:");
+// 확인
+print("\n남은 인덱스:");
 db.products.getIndexes().forEach(idx => {
   print(`  - ${idx.name}`);
 });
 
 
-print("\n=== 12. Drop All Indexes ===");
+print("\n=== 12. 모든 인덱스 삭제 ===");
 
-print("\nBefore dropIndexes():");
-print(`  Index count: ${db.products.getIndexes().length}`);
+print("\ndropIndexes() 전:");
+print(`  인덱스 수: ${db.products.getIndexes().length}`);
 
-// Drop all indexes except _id
+// _id를 제외한 모든 인덱스 삭제
 db.products.dropIndexes();
 
-print("\nAfter dropIndexes():");
-print(`  Index count: ${db.products.getIndexes().length} (only _id remains)`);
+print("\ndropIndexes() 후:");
+print(`  인덱스 수: ${db.products.getIndexes().length} (_id만 남음)`);
 print("");
-print("Note: _id index cannot be dropped");
+print("참고: _id 인덱스는 삭제할 수 없음");
 
 
-print("\n=== 13. Rebuild Indexes ===");
+print("\n=== 13. 인덱스 재구축 ===");
 
-// Recreate indexes
+// 인덱스 재생성
 db.products.createIndex({ category: 1 }, { name: "category_idx" });
 db.products.createIndex({ price: 1 }, { name: "price_idx" });
 db.products.createIndex({ category: 1, price: -1 }, { name: "category_price_idx" });
 
-print("✓ Recreated test indexes");
+print("✓ 테스트 인덱스 재생성됨");
 
-print("\nRebuilding all indexes with reIndex():");
-print("Note: reIndex() rebuilds all indexes in collection");
-print("Use case: Defragment indexes, reclaim disk space");
+print("\nreIndex()로 모든 인덱스 재구축:");
+print("참고: reIndex()는 컬렉션의 모든 인덱스를 재구축함");
+print("사용 사례: 인덱스 조각 모음, 디스크 공간 회수");
 
 const reindexResult = db.products.reIndex();
 printjson(reindexResult);
 
-print("\n⚠️  Warning: reIndex() blocks all operations during rebuild");
-print("   Use only during maintenance window");
+print("\n⚠️  경고: reIndex()는 재구축 중 모든 작업을 차단함");
+print("   유지보수 기간 동안만 사용");
 
 
-print("\n=== 14. Hide/Unhide Index (MongoDB 4.4+) ===");
+print("\n=== 14. 인덱스 숨기기/숨김 해제 (MongoDB 4.4+) ===");
 
-print("\nHiding index (makes it invisible to query planner):");
-print("Useful for testing before dropping index");
+print("\n인덱스 숨기기 (쿼리 플래너에 보이지 않게 만듦):");
+print("인덱스를 삭제하기 전에 테스트하는 데 유용");
 
 try {
   db.products.hideIndex("price_idx");
-  print("✓ Hidden index: price_idx");
+  print("✓ 인덱스 숨김: price_idx");
 
-  // Index is hidden but still maintained
+  // 인덱스는 숨겨졌지만 여전히 유지됨
   const hiddenIdx = db.products.getIndexes().find(idx => idx.name === "price_idx");
-  print(`  Hidden status: ${hiddenIdx.hidden || false}`);
+  print(`  숨김 상태: ${hiddenIdx.hidden || false}`);
 
-  // Unhide index
+  // 인덱스 숨김 해제
   db.products.unhideIndex("price_idx");
-  print("✓ Unhidden index: price_idx");
+  print("✓ 인덱스 숨김 해제: price_idx");
 } catch (e) {
-  print(`Note: hide/unhide index requires MongoDB 4.4+ (${e.message})`);
+  print(`참고: 인덱스 숨기기/숨김 해제는 MongoDB 4.4+ 필요 (${e.message})`);
 }
 
 
-print("\n=== 15. Index Naming Best Practices ===");
+print("\n=== 15. 인덱스 명명 모범 사례 ===");
 
-print("\nIndex Naming Conventions:");
-print("1. Descriptive names (not auto-generated)");
-print("   Good: 'user_email_unique'");
-print("   Bad:  'email_1'");
+print("\n인덱스 명명 규칙:");
+print("1. 설명적인 이름 (자동 생성 아님)");
+print("   좋음: 'user_email_unique'");
+print("   나쁨: 'email_1'");
 print("");
-print("2. Include field names and purpose");
-print("   'status_date_idx'  (compound: status + date)");
-print("   'email_unique'     (unique constraint)");
-print("   'session_ttl'      (TTL index)");
+print("2. 필드 이름과 목적 포함");
+print("   'status_date_idx'  (복합: status + date)");
+print("   'email_unique'     (유니크 제약)");
+print("   'session_ttl'      (TTL 인덱스)");
 print("");
-print("3. Use consistent naming pattern");
-print("   '{field}_idx'      (regular index)");
-print("   '{field}_unique'   (unique index)");
-print("   '{field}_text'     (text index)");
-print("   '{field}_ttl'      (TTL index)");
+print("3. 일관된 명명 패턴 사용");
+print("   '{field}_idx'      (일반 인덱스)");
+print("   '{field}_unique'   (유니크 인덱스)");
+print("   '{field}_text'     (텍스트 인덱스)");
+print("   '{field}_ttl'      (TTL 인덱스)");
 
 
-print("\n=== 16. Monitor Index Usage ===");
+print("\n=== 16. 인덱스 사용량 모니터링 ===");
 
-print("\nChecking index usage statistics:");
-print("Note: Requires MongoDB 3.2+");
+print("\n인덱스 사용 통계 확인:");
+print("참고: MongoDB 3.2+ 필요");
 
 try {
   const indexStats = db.products.aggregate([{ $indexStats: {} }]).toArray();
 
-  print("\nIndex Usage Statistics:");
-  print("Index Name                   Ops Count  Since");
+  print("\n인덱스 사용 통계:");
+  print("인덱스 이름                  작업 수    시작");
   print("───────────────────────────  ─────────  ─────");
 
   indexStats.forEach(stat => {
@@ -331,18 +331,18 @@ try {
     print(`${name} ${ops}  ${since}`);
   });
 
-  print("\nNote: Low ops count may indicate unused index (consider dropping)");
+  print("\n참고: 낮은 작업 수는 사용되지 않는 인덱스를 나타낼 수 있음 (삭제 고려)");
 } catch (e) {
-  print(`$indexStats not available: ${e.message}`);
+  print(`$indexStats 사용 불가: ${e.message}`);
 }
 
 
-print("\n=== 17. Index Build Progress ===");
+print("\n=== 17. 인덱스 빌드 진행 상황 ===");
 
-print("\nMonitoring index build progress:");
-print("db.currentOp() shows in-progress index builds");
+print("\n인덱스 빌드 진행 상황 모니터링:");
+print("db.currentOp()는 진행 중인 인덱스 빌드를 표시함");
 print("");
-print("Example output:");
+print("예제 출력:");
 print("{");
 print("  op: 'command',");
 print("  desc: 'IndexBuilder',");
@@ -354,91 +354,91 @@ print("  }");
 print("}");
 
 
-print("\n=== 18. Index Constraints ===");
+print("\n=== 18. 인덱스 제약 ===");
 
-print("\nMaximum indexes per collection: 64");
-print("Maximum compound index fields: 32");
-print("Maximum index key size: 1024 bytes (MongoDB < 4.2)");
-print("                       unlimited (MongoDB >= 4.2)");
+print("\n컬렉션당 최대 인덱스: 64");
+print("최대 복합 인덱스 필드: 32");
+print("최대 인덱스 키 크기: 1024바이트 (MongoDB < 4.2)");
+print("                   무제한 (MongoDB >= 4.2)");
 print("");
-print("Recommended: Keep index count under 10-15 per collection");
+print("권장: 컬렉션당 인덱스 수를 10-15개 미만으로 유지");
 
 
-print("\n=== 19. Common Index Management Tasks ===");
+print("\n=== 19. 일반적인 인덱스 관리 작업 ===");
 
-print("\nCreate index:");
+print("\n인덱스 생성:");
 print("  db.collection.createIndex({ field: 1 })");
 print("");
-print("List indexes:");
+print("인덱스 나열:");
 print("  db.collection.getIndexes()");
 print("");
-print("Drop index:");
+print("인덱스 삭제:");
 print("  db.collection.dropIndex('index_name')");
 print("  db.collection.dropIndex({ field: 1 })");
 print("");
-print("Drop all indexes:");
+print("모든 인덱스 삭제:");
 print("  db.collection.dropIndexes()");
 print("");
-print("Rebuild indexes:");
+print("인덱스 재구축:");
 print("  db.collection.reIndex()");
 print("");
-print("Check index usage:");
+print("인덱스 사용량 확인:");
 print("  db.collection.aggregate([{ $indexStats: {} }])");
 print("");
-print("Get collection stats:");
+print("컬렉션 통계 가져오기:");
 print("  db.collection.stats()");
 
 
-print("\n=== 20. Best Practices Summary ===");
+print("\n=== 20. 모범 사례 요약 ===");
 
-print("\n1. ✓ Create indexes for frequently queried fields");
-print("2. ✓ Use compound indexes for multi-field queries");
-print("3. ✓ Follow ESR rule for compound indexes");
-print("4. ✓ Use unique indexes to enforce constraints");
-print("5. ✓ Use partial indexes to reduce index size");
-print("6. ✓ Use sparse indexes for optional fields");
-print("7. ✓ Monitor index usage with $indexStats");
-print("8. ✓ Drop unused indexes");
-print("9. ✓ Keep index count reasonable (< 15)");
-print("10. ✓ Use descriptive index names");
-print("11. ✗ Avoid over-indexing (impacts write performance)");
-print("12. ✗ Avoid creating redundant indexes");
-print("13. ✗ Don't index fields with low cardinality (unless in compound)");
+print("\n1. ✓ 자주 쿼리하는 필드에 인덱스 생성");
+print("2. ✓ 다중 필드 쿼리에는 복합 인덱스 사용");
+print("3. ✓ 복합 인덱스에 ESR 규칙 따르기");
+print("4. ✓ 제약 조건을 강제하기 위해 유니크 인덱스 사용");
+print("5. ✓ 인덱스 크기를 줄이기 위해 부분 인덱스 사용");
+print("6. ✓ 선택적 필드에는 스파스 인덱스 사용");
+print("7. ✓ $indexStats로 인덱스 사용량 모니터링");
+print("8. ✓ 사용하지 않는 인덱스 삭제");
+print("9. ✓ 인덱스 수를 합리적으로 유지 (< 15)");
+print("10. ✓ 설명적인 인덱스 이름 사용");
+print("11. ✗ 과도한 인덱싱 피하기 (쓰기 성능 영향)");
+print("12. ✗ 중복 인덱스 생성 피하기");
+print("13. ✗ 카디널리티가 낮은 필드에 인덱싱 안 함 (복합 인덱스 제외)");
 
 
-print("\n=== 21. Index Decision Matrix ===");
+print("\n=== 21. 인덱스 결정 매트릭스 ===");
 
-print("\nWhen to create index:");
+print("\n인덱스를 생성해야 하는 경우:");
 print("─────────────────────────────────────────────────");
-print("Query Pattern           Create Index    Type");
+print("쿼리 패턴              인덱스 생성  타입");
 print("─────────────────────────────────────────────────");
-print("Exact match             Yes             Single field");
-print("Range query             Yes             Single field");
-print("Multiple fields         Yes             Compound");
-print("Sort + filter           Yes             Compound (ESR)");
-print("Text search             Yes             Text");
-print("Geospatial              Yes             2dsphere");
-print("Unique constraint       Yes             Unique");
-print("Auto-expire data        Yes             TTL");
-print("Low cardinality only    No              -");
-print("Rare queries            No              -");
-print("Write-heavy collection  Carefully       Limit indexes");
+print("정확히 일치             예          단일 필드");
+print("범위 쿼리               예          단일 필드");
+print("다중 필드               예          복합");
+print("정렬 + 필터             예          복합 (ESR)");
+print("텍스트 검색             예          텍스트");
+print("지리공간                예          2dsphere");
+print("유니크 제약             예          유니크");
+print("자동 만료 데이터        예          TTL");
+print("낮은 카디널리티만       아니오      -");
+print("드문 쿼리               아니오      -");
+print("쓰기가 많은 컬렉션      신중히      인덱스 제한");
 
 
-print("\n=== Summary ===");
-print("1. Use getIndexes() to list all indexes");
-print("2. createIndex() with options: unique, sparse, partial, ttl");
-print("3. dropIndex() or dropIndexes() to remove indexes");
-print("4. reIndex() to rebuild (use with caution)");
-print("5. Monitor index usage with $indexStats");
-print("6. Check index sizes with stats()");
-print("7. Keep index count reasonable (< 15)");
-print("8. Use descriptive index names");
-print("9. Drop unused indexes to improve write performance");
-print("10. Test queries with explain() after index changes");
+print("\n=== 요약 ===");
+print("1. 모든 인덱스를 나열하려면 getIndexes() 사용");
+print("2. unique, sparse, partial, ttl 옵션으로 createIndex()");
+print("3. 인덱스를 제거하려면 dropIndex() 또는 dropIndexes()");
+print("4. 재구축하려면 reIndex() (주의해서 사용)");
+print("5. $indexStats로 인덱스 사용량 모니터링");
+print("6. stats()로 인덱스 크기 확인");
+print("7. 인덱스 수를 합리적으로 유지 (< 15)");
+print("8. 설명적인 인덱스 이름 사용");
+print("9. 쓰기 성능을 개선하기 위해 사용하지 않는 인덱스 삭제");
+print("10. 인덱스 변경 후 explain()로 쿼리 테스트");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 실행:");
 print("  db.products.drop();");
 print("  db.sessions.drop();");

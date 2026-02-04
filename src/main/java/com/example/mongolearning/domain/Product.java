@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Product domain model for MongoDB collection.
- * Demonstrates @Document, @Id, and @Field annotations.
+ * MongoDB 컬렉션을 위한 Product 도메인 모델
+ * @Document, @Id, @Field 어노테이션을 시연합니다.
  */
 @Document(collection = "products")
 public class Product {
@@ -39,7 +39,7 @@ public class Product {
     @Field("updated_at")
     private LocalDateTime updatedAt;
 
-    // Default constructor required by Spring Data
+    // Spring Data에서 필요한 기본 생성자
     public Product() {
     }
 
@@ -53,7 +53,7 @@ public class Product {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // Getters and Setters
+    // Getters와 Setters
     public String getId() {
         return id;
     }

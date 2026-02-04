@@ -7,8 +7,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDateTime;
 
 /**
- * Customer domain model.
- * Demonstrates embedded address document.
+ * Customer 도메인 모델
+ * 내장된 주소 문서를 시연합니다.
  */
 @Document(collection = "customers")
 public class Customer {
@@ -27,7 +27,8 @@ public class Customer {
     @Field("created_at")
     private LocalDateTime createdAt;
 
-    private String membershipLevel; // BRONZE, SILVER, GOLD, PLATINUM
+    // 멤버십 등급: BRONZE, SILVER, GOLD, PLATINUM
+    private String membershipLevel;
 
     public Customer() {
     }
@@ -39,7 +40,7 @@ public class Customer {
         this.membershipLevel = "BRONZE";
     }
 
-    // Nested Address class (embedded document)
+    // 중첩된 Address 클래스 (내장 문서)
     public static class Address {
         private String street;
         private String city;
@@ -58,7 +59,7 @@ public class Customer {
             this.country = country;
         }
 
-        // Getters and Setters
+        // Getters와 Setters
         public String getStreet() {
             return street;
         }
@@ -100,7 +101,7 @@ public class Customer {
         }
     }
 
-    // Getters and Setters
+    // Getters와 Setters
     public String getId() {
         return id;
     }

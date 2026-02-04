@@ -19,14 +19,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Order service
+ * 주문 서비스
  *
- * Demonstrates:
- * - Multi-document transactions with @Transactional
- * - Complex business logic (order creation with stock updates)
- * - Status management
- * - Order item calculations
- * - Date range queries
+ * 학습 내용:
+ * - @Transactional을 사용한 다중 문서 트랜잭션
+ * - 복잡한 비즈니스 로직 (재고 업데이트를 포함한 주문 생성)
+ * - 상태 관리
+ * - 주문 항목 계산
+ * - 날짜 범위 쿼리
  */
 @Service
 @RequiredArgsConstructor
@@ -37,28 +37,28 @@ public class OrderService {
     private final MongoTemplate mongoTemplate;
 
     /**
-     * Create a new order with automatic stock deduction
+     * 자동 재고 차감과 함께 새로운 주문 생성
      *
-     * This method demonstrates MongoDB multi-document transactions
-     * - Creates order document
-     * - Updates stock for each product
-     * - Rolls back if any operation fails
+     * MongoDB 다중 문서 트랜잭션 예제
+     * - 주문 문서 생성
+     * - 각 상품의 재고 업데이트
+     * - 작업 실패 시 롤백
      *
-     * @Transactional ensures atomicity across multiple collections
+     * @Transactional은 여러 컬렉션에 걸친 원자성을 보장함
      */
     @Transactional
     public Order createOrder(String customerId, List<OrderItemRequest> itemRequests) {
-        // Validate customer exists
+        // 고객 존재 여부 검증
         if (customerId == null || customerId.isEmpty()) {
             throw new IllegalArgumentException("Customer ID is required");
         }
 
-        // Build order items and calculate total
+        // 주문 항목 구성 및 총액 계산
         List<Order.OrderItem> orderItems = new ArrayList<>();
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         for (OrderItemRequest request : itemRequests) {
-            // Find product and validate stock
+            // 상품 조회 및 재고 검증
             Product product = productRepository.findById(request.getProductId())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Product not found: " + request.getProductId()));
@@ -75,11 +75,11 @@ public class OrderService {
                         ", Requested: " + request.getQuantity() + ")");
             }
 
-            // Calculate subtotal
+            // 소계 계산
             BigDecimal subtotal = product.getPrice()
                     .multiply(BigDecimal.valueOf(request.getQuantity()));
 
-            // Build order item
+            // 주문 항목 생성
             Order.OrderItem orderItem = Order.OrderItem.builder()
                     .productId(product.getId())
                     .productName(product.getName())
@@ -91,7 +91,7 @@ public class OrderService {
             orderItems.add(orderItem);
             totalAmount = totalAmount.add(subtotal);
 
-            // Deduct stock using atomic operation
+            // 원자적 연산을 사용한 재고 차감
             Query query = new Query(Criteria.where("_id").is(product.getId()));
             Update update = new Update()
                     .inc("stock_quantity", -request.getQuantity())
@@ -105,7 +105,7 @@ public class OrderService {
             }
         }
 
-        // Create order
+        // 주문 생성
         Order order = Order.builder()
                 .customerId(customerId)
                 .items(orderItems)
@@ -119,44 +119,44 @@ public class OrderService {
     }
 
     /**
-     * Find order by ID
+     * ID로 주문 조회
      */
     public Optional<Order> findById(String orderId) {
         return orderRepository.findById(orderId);
     }
 
     /**
-     * Find all orders for a customer
+     * 고객의 모든 주문 조회
      */
     public List<Order> findByCustomerId(String customerId) {
         return orderRepository.findByCustomerId(customerId);
     }
 
     /**
-     * Find orders by status
+     * 상태별 주문 조회
      */
     public List<Order> findByStatus(Order.OrderStatus status) {
         return orderRepository.findByStatus(status);
     }
 
     /**
-     * Find orders within date range
+     * 날짜 범위로 주문 조회
      */
     public List<Order> findByDateRange(LocalDateTime startDate, LocalDateTime endDate) {
         return orderRepository.findByOrderDateBetween(startDate, endDate);
     }
 
     /**
-     * Get recent orders for customer
+     * 고객의 최근 주문 조회
      */
     public List<Order> getRecentOrdersByCustomer(String customerId) {
         return orderRepository.findRecentOrdersByCustomer(customerId);
     }
 
     /**
-     * Update order status
+     * 주문 상태 업데이트
      *
-     * Demonstrates status workflow management
+     * 상태 워크플로우 관리 예제
      */
     public boolean updateOrderStatus(String orderId, Order.OrderStatus newStatus) {
         Optional<Order> orderOpt = orderRepository.findById(orderId);
@@ -167,7 +167,7 @@ public class OrderService {
 
         Order order = orderOpt.get();
 
-        // Validate status transition
+        // 상태 전환 검증
         if (!isValidStatusTransition(order.getStatus(), newStatus)) {
             throw new IllegalArgumentException(
                     "Invalid status transition from " + order.getStatus() + " to " + newStatus);
@@ -183,25 +183,25 @@ public class OrderService {
     }
 
     /**
-     * Cancel order and restore stock
+     * 주문 취소 및 재고 복원
      *
-     * This method demonstrates compensating transaction
-     * - Updates order status to CANCELLED
-     * - Restores product stock quantities
+     * 보상 트랜잭션 예제
+     * - 주문 상태를 CANCELLED로 업데이트
+     * - 상품 재고 수량 복원
      */
     @Transactional
     public boolean cancelOrder(String orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
 
-        // Only allow cancellation for PENDING or CONFIRMED orders
+        // PENDING 또는 CONFIRMED 상태의 주문만 취소 가능
         if (order.getStatus() != Order.OrderStatus.PENDING &&
             order.getStatus() != Order.OrderStatus.CONFIRMED) {
             throw new IllegalStateException(
                     "Cannot cancel order with status: " + order.getStatus());
         }
 
-        // Restore stock for each item
+        // 각 항목의 재고 복원
         for (Order.OrderItem item : order.getItems()) {
             Query query = new Query(Criteria.where("_id").is(item.getProductId()));
             Update update = new Update()
@@ -211,7 +211,7 @@ public class OrderService {
             mongoTemplate.updateFirst(query, update, Product.class);
         }
 
-        // Update order status
+        // 주문 상태 업데이트
         Query query = new Query(Criteria.where("_id").is(orderId));
         Update update = new Update()
                 .set("status", Order.OrderStatus.CANCELLED)
@@ -222,13 +222,13 @@ public class OrderService {
     }
 
     /**
-     * Validate status transition
+     * 상태 전환 검증
      *
-     * Business rule for allowed status transitions
+     * 허용되는 상태 전환에 대한 비즈니스 규칙
      */
     private boolean isValidStatusTransition(Order.OrderStatus currentStatus,
                                            Order.OrderStatus newStatus) {
-        // Allow same status (idempotent)
+        // 동일 상태 허용 (멱등성)
         if (currentStatus == newStatus) {
             return true;
         }
@@ -240,12 +240,12 @@ public class OrderService {
                             newStatus == Order.OrderStatus.CANCELLED;
             case PROCESSING -> newStatus == Order.OrderStatus.SHIPPED;
             case SHIPPED -> newStatus == Order.OrderStatus.DELIVERED;
-            case DELIVERED, CANCELLED -> false; // Terminal states
+            case DELIVERED, CANCELLED -> false; // 최종 상태
         };
     }
 
     /**
-     * Get order count by customer
+     * 고객별 주문 수 조회
      */
     public long getOrderCountByCustomer(String customerId) {
         Query query = new Query(Criteria.where("customer_id").is(customerId));
@@ -253,7 +253,7 @@ public class OrderService {
     }
 
     /**
-     * Get total order amount by customer
+     * 고객별 총 주문 금액 조회
      */
     public BigDecimal getTotalOrderAmountByCustomer(String customerId) {
         List<Order> orders = orderRepository.findByCustomerId(customerId);
@@ -264,7 +264,7 @@ public class OrderService {
     }
 
     /**
-     * Request DTO for creating order items
+     * 주문 항목 생성을 위한 요청 DTO
      */
     public static class OrderItemRequest {
         private String productId;

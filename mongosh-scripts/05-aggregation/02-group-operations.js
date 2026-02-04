@@ -1,13 +1,13 @@
 /**
- * 02. $group Operations
+ * 02. $group 연산
  *
- * Learning objectives:
- * - $group: Group documents by field (equivalent to SQL GROUP BY)
- * - Accumulator operators: $sum, $avg, $count, $min, $max, $first, $last, $push, $addToSet
- * - Multi-field grouping
- * - Counting and aggregating statistics
+ * 학습 목표:
+ * - $group: 필드별 문서 그룹화 (SQL GROUP BY와 동일)
+ * - 누적 연산자: $sum, $avg, $count, $min, $max, $first, $last, $push, $addToSet
+ * - 다중 필드 그룹화
+ * - 통계 카운팅 및 집계
  *
- * SQL comparison:
+ * SQL 비교:
  * SELECT customerId, COUNT(*), SUM(totalAmount) FROM orders GROUP BY customerId
  * ->
  * db.orders.aggregate([
@@ -16,18 +16,18 @@
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 정리
 db.orders.drop();
 db.customers.drop();
 db.products.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.customers.insertMany([
     { _id: "C001", name: "Alice", email: "alice@test.com", city: "Seoul", status: "active", memberSince: new Date("2023-01-15") },
@@ -139,30 +139,30 @@ db.orders.insertMany([
     }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $group with $sum (count)
+// 예제 1: $sum을 사용한 기본 $group (카운트)
 // ============================================================
 
-print("\n=== Example 1: Count documents per customer ===");
-print("SQL equivalent: SELECT customerId, COUNT(*) as orderCount FROM orders GROUP BY customerId\n");
+print("\n=== 예제 1: 고객별 문서 카운트 ===");
+print("SQL 동일: SELECT customerId, COUNT(*) as orderCount FROM orders GROUP BY customerId\n");
 
 db.orders.aggregate([
     {
         $group: {
-            _id: "$customerId",           // Group by customerId
-            orderCount: { $sum: 1 }       // Count documents
+            _id: "$customerId",           // customerId로 그룹화
+            orderCount: { $sum: 1 }       // 문서 카운트
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: $sum with field values
+// 예제 2: 필드 값을 사용한 $sum
 // ============================================================
 
-print("\n=== Example 2: Total amount per customer ===");
-print("SQL equivalent: SELECT customerId, COUNT(*), SUM(totalAmount) FROM orders GROUP BY customerId\n");
+print("\n=== 예제 2: 고객별 총액 ===");
+print("SQL 동일: SELECT customerId, COUNT(*), SUM(totalAmount) FROM orders GROUP BY customerId\n");
 
 db.orders.aggregate([
     {
@@ -175,11 +175,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: $avg - Calculate average
+// 예제 3: $avg - 평균 계산
 // ============================================================
 
-print("\n=== Example 3: Average order amount per customer ===");
-print("SQL equivalent: SELECT customerId, AVG(totalAmount) FROM orders GROUP BY customerId\n");
+print("\n=== 예제 3: 고객별 평균 주문 금액 ===");
+print("SQL 동일: SELECT customerId, AVG(totalAmount) FROM orders GROUP BY customerId\n");
 
 db.orders.aggregate([
     {
@@ -193,11 +193,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: $min and $max
+// 예제 4: $min과 $max
 // ============================================================
 
-print("\n=== Example 4: Min and max order amounts per customer ===");
-print("SQL equivalent: SELECT customerId, MIN(totalAmount), MAX(totalAmount) FROM orders GROUP BY customerId\n");
+print("\n=== 예제 4: 고객별 최소 및 최대 주문 금액 ===");
+print("SQL 동일: SELECT customerId, MIN(totalAmount), MAX(totalAmount) FROM orders GROUP BY customerId\n");
 
 db.orders.aggregate([
     {
@@ -212,14 +212,14 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: $first and $last
+// 예제 5: $first와 $last
 // ============================================================
 
-print("\n=== Example 5: First and last order dates per customer ===");
-print("Note: $first and $last depend on document order, often used with $sort\n");
+print("\n=== 예제 5: 고객별 첫 주문 및 마지막 주문 날짜 ===");
+print("참고: $first와 $last는 문서 순서에 따라 달라지며, 보통 $sort와 함께 사용됨\n");
 
 db.orders.aggregate([
-    { $sort: { orderDate: 1 } },      // Sort by date ascending
+    { $sort: { orderDate: 1 } },      // 날짜 기준 오름차순 정렬
     {
         $group: {
             _id: "$customerId",
@@ -232,46 +232,46 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: $push - Create array of values
+// 예제 6: $push - 값 배열 생성
 // ============================================================
 
-print("\n=== Example 6: List all order numbers per customer ===");
-print("SQL: Not directly equivalent, requires array aggregation\n");
+print("\n=== 예제 6: 고객별 모든 주문 번호 나열 ===");
+print("SQL: 직접적으로 동일하지 않음, 배열 집계 필요\n");
 
 db.orders.aggregate([
     {
         $group: {
             _id: "$customerId",
-            orderNumbers: { $push: "$orderNumber" },     // Push all values (including duplicates)
+            orderNumbers: { $push: "$orderNumber" },     // 모든 값 푸시 (중복 포함)
             orderDates: { $push: "$orderDate" }
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: $addToSet - Create array of unique values
+// 예제 7: $addToSet - 고유 값 배열 생성
 // ============================================================
 
-print("\n=== Example 7: Unique order statuses per customer ===");
-print("$addToSet creates array with unique values only\n");
+print("\n=== 예제 7: 고객별 고유 주문 상태 ===");
+print("$addToSet은 고유 값만 포함하는 배열 생성\n");
 
 db.orders.aggregate([
     {
         $group: {
             _id: "$customerId",
-            statuses: { $addToSet: "$status" },          // Unique values only
-            allOrderNumbers: { $push: "$orderNumber" },  // All values
+            statuses: { $addToSet: "$status" },          // 고유 값만
+            allOrderNumbers: { $push: "$orderNumber" },  // 모든 값
             orderCount: { $sum: 1 }
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: Group by multiple fields
+// 예제 8: 다중 필드 그룹화
 // ============================================================
 
-print("\n=== Example 8: Group by status and month ===");
-print("SQL equivalent: SELECT status, MONTH(orderDate), COUNT(*), SUM(totalAmount) FROM orders GROUP BY status, MONTH(orderDate)\n");
+print("\n=== 예제 8: 상태 및 월별 그룹화 ===");
+print("SQL 동일: SELECT status, MONTH(orderDate), COUNT(*), SUM(totalAmount) FROM orders GROUP BY status, MONTH(orderDate)\n");
 
 db.orders.aggregate([
     {
@@ -288,16 +288,16 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Group all documents (total aggregation)
+// 예제 9: 모든 문서 그룹화 (전체 집계)
 // ============================================================
 
-print("\n=== Example 9: Overall statistics ===");
-print("SQL equivalent: SELECT COUNT(*), SUM(totalAmount), AVG(totalAmount) FROM orders\n");
+print("\n=== 예제 9: 전체 통계 ===");
+print("SQL 동일: SELECT COUNT(*), SUM(totalAmount), AVG(totalAmount) FROM orders\n");
 
 db.orders.aggregate([
     {
         $group: {
-            _id: null,                              // null = group all documents together
+            _id: null,                              // null = 모든 문서를 함께 그룹화
             totalOrders: { $sum: 1 },
             totalRevenue: { $sum: "$totalAmount" },
             avgOrderValue: { $avg: "$totalAmount" },
@@ -308,11 +308,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: Multiple accumulations with $push
+// 예제 10: $push를 사용한 다중 누적
 // ============================================================
 
-print("\n=== Example 10: Customer order summary with details ===");
-print("Push multiple fields as objects\n");
+print("\n=== 예제 10: 세부 정보가 포함된 고객 주문 요약 ===");
+print("여러 필드를 객체로 푸시\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
@@ -333,11 +333,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Count by status
+// 예제 11: 상태별 카운트
 // ============================================================
 
-print("\n=== Example 11: Order count by status ===");
-print("SQL equivalent: SELECT status, COUNT(*) FROM orders GROUP BY status\n");
+print("\n=== 예제 11: 상태별 주문 카운트 ===");
+print("SQL 동일: SELECT status, COUNT(*) FROM orders GROUP BY status\n");
 
 db.orders.aggregate([
     {
@@ -350,16 +350,16 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 12: Real-world example - Customer spending analysis
+// 예제 12: 실제 예제 - 고객 지출 분석
 // ============================================================
 
-print("\n=== Example 12: Customer spending analysis (completed orders only) ===");
-print("Analyze customer purchasing behavior\n");
+print("\n=== 예제 12: 고객 지출 분석 (완료된 주문만) ===");
+print("고객 구매 행동 분석\n");
 
 db.orders.aggregate([
-    // Filter completed orders only
+    // 완료된 주문만 필터링
     { $match: { status: "completed" } },
-    // Group by customer
+    // 고객별 그룹화
     {
         $group: {
             _id: "$customerId",
@@ -371,18 +371,18 @@ db.orders.aggregate([
             orderNumbers: { $push: "$orderNumber" }
         }
     },
-    // Sort by total spent (descending)
+    // 총 지출 기준 내림차순 정렬
     { $sort: { totalSpent: -1 } }
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Find the total revenue by order status, showing only statuses with more than 1 order");
-print("Hint: Use $group, then $match to filter groups\n");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 주문 상태별 총 수익 찾기, 1개 이상의 주문이 있는 상태만 표시");
+print("힌트: $group 사용 후 $match로 그룹 필터링\n");
+print("해답:\n");
 
 db.orders.aggregate([
     {
@@ -395,10 +395,10 @@ db.orders.aggregate([
     },
     {
         $match: {
-            orderCount: { $gt: 1 }    // Filter after grouping (equivalent to HAVING in SQL)
+            orderCount: { $gt: 1 }    // 그룹화 후 필터링 (SQL의 HAVING과 동일)
         }
     },
     { $sort: { totalRevenue: -1 } }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

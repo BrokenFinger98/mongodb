@@ -1,26 +1,26 @@
 /**
- * MongoDB Basics - Chapter 01: Your First Document
+ * MongoDB 기초 - Chapter 01: 첫 번째 문서
  *
- * Learning Objectives:
- * - Insert your first document into MongoDB
- * - Understand MongoDB document structure (JSON-like)
- * - View inserted documents
- * - Understand ObjectId (_id field)
- * - Work with basic CRUD operations (Create & Read)
+ * 학습 목표:
+ * - MongoDB에 첫 번째 문서 삽입
+ * - MongoDB 문서 구조 이해 (JSON 형식)
+ * - 삽입된 문서 확인
+ * - ObjectId (_id 필드) 이해
+ * - 기본 CRUD 작업 (생성 및 읽기) 수행
  *
- * Prerequisites:
- * - Run 01-connection.js and 02-collection-basics.js first, OR
- * - Connect to MongoDB: mongosh
+ * 준비사항:
+ * - 01-connection.js 및 02-collection-basics.js를 먼저 실행하거나
+ * - MongoDB에 연결: mongosh
  *
- * Run this script with: mongosh < 03-first-document.js
+ * 실행 방법: mongosh < 03-first-document.js
  *
- * Key Concept:
- * A document in MongoDB is similar to a JSON object or a row in a SQL table.
- * Documents can have nested objects and arrays, giving them flexibility.
+ * 핵심 개념:
+ * MongoDB의 문서는 JSON 객체 또는 SQL 테이블의 행과 유사합니다.
+ * 문서는 중첩된 객체와 배열을 가질 수 있어 유연성을 제공합니다.
  */
 
 // ============================================
-// 1. Setup - Use Learning Database
+// 1. 설정 - 학습 데이터베이스 사용
 // ============================================
 print("=== MongoDB First Document Experience ===\n");
 
@@ -29,11 +29,11 @@ print("Connected to: " + db.getName() + "\n");
 
 
 // ============================================
-// 2. Insert Your First Document
+// 2. 첫 번째 문서 삽입
 // ============================================
 print("=== Inserting Your First Document ===\n");
 
-// A document is a JSON-like object with key-value pairs
+// 문서는 키-값 쌍을 가진 JSON 형식 객체입니다
 var firstUser = {
   name: "Alice Johnson",
   email: "alice@example.com",
@@ -42,8 +42,8 @@ var firstUser = {
   isActive: true
 };
 
-// Insert the document into 'users' collection
-// MongoDB will automatically create the collection if it doesn't exist
+// 문서를 'users' 컬렉션에 삽입합니다
+// MongoDB는 컬렉션이 없으면 자동으로 생성합니다
 var insertResult = db.users.insertOne(firstUser);
 
 print("Document inserted successfully!");
@@ -51,11 +51,11 @@ print("Inserted ID: " + insertResult.insertedId);
 
 
 // ============================================
-// 3. Insert Multiple Documents at Once
+// 3. 여러 문서 한 번에 삽입
 // ============================================
 print("\n=== Inserting Multiple Documents ===\n");
 
-// Insert multiple documents in one operation
+// 한 번의 작업으로 여러 문서 삽입
 var multipleUsers = [
   {
     name: "Bob Smith",
@@ -87,12 +87,12 @@ print("Inserted IDs: " + JSON.stringify(insertManyResult.insertedIds));
 
 
 // ============================================
-// 4. Find All Documents
+// 4. 모든 문서 찾기
 // ============================================
 print("\n=== Finding All Documents ===\n");
 
-// Retrieve all documents from the collection
-// .find() returns a cursor; we can iterate or convert to array
+// 컬렉션의 모든 문서 조회
+// .find()는 커서를 반환하며, 반복 처리하거나 배열로 변환할 수 있습니다
 var allUsers = db.users.find();
 
 print("All users in collection:");
@@ -102,21 +102,21 @@ allUsers.forEach(function(user) {
 
 
 // ============================================
-// 5. Count Documents
+// 5. 문서 개수 세기
 // ============================================
 print("\n=== Counting Documents ===\n");
 
-// Count the total number of documents
+// 전체 문서 개수 세기
 var totalUsers = db.users.countDocuments();
 print("Total users in collection: " + totalUsers);
 
 
 // ============================================
-// 6. Find a Specific Document
+// 6. 특정 문서 찾기
 // ============================================
 print("\n=== Finding a Specific Document ===\n");
 
-// Find the first document that matches the query
+// 쿼리와 일치하는 첫 번째 문서 찾기
 var specificUser = db.users.findOne({ name: "Alice Johnson" });
 
 if (specificUser) {
@@ -133,14 +133,14 @@ if (specificUser) {
 
 
 // ============================================
-// 7. Understand the _id Field
+// 7. _id 필드 이해
 // ============================================
 print("\n=== Understanding the _id Field ===\n");
 
-print("MongoDB automatically creates an '_id' field for each document.");
-print("This serves as the primary key (unique identifier).\n");
+print("MongoDB는 각 문서에 '_id' 필드를 자동으로 생성합니다.");
+print("이는 기본 키(고유 식별자) 역할을 합니다.\n");
 
-// Show all documents with their IDs
+// ID와 함께 모든 문서 표시
 print("All documents with their IDs:");
 db.users.find().forEach(function(user) {
   print("  _id: " + user._id + " | Name: " + user.name);
@@ -148,11 +148,11 @@ db.users.find().forEach(function(user) {
 
 
 // ============================================
-// 8. Find Documents with Specific Criteria
+// 8. 특정 조건을 가진 문서 찾기
 // ============================================
 print("\n=== Finding Documents with Conditions ===\n");
 
-// Find all users older than 25
+// 25세 이상의 모든 사용자 찾기
 var olderUsers = db.users.find({ age: { $gt: 25 } });
 
 print("Users older than 25:");
@@ -162,11 +162,11 @@ olderUsers.forEach(function(user) {
 
 
 // ============================================
-// 9. Find and Display as Formatted JSON
+// 9. 문서 찾기 및 형식화된 JSON으로 표시
 // ============================================
 print("\n=== Full Document Details (Pretty Print) ===\n");
 
-// Find one document and display all its details
+// 하나의 문서를 찾아 모든 세부사항 표시
 var detailedUser = db.users.findOne({ city: "Seoul" });
 
 print("Full details of user from Seoul:");
@@ -174,7 +174,7 @@ print(JSON.stringify(detailedUser, null, 2));
 
 
 // ============================================
-// 10. Collection Statistics
+// 10. 컬렉션 통계
 // ============================================
 print("\n=== Collection Statistics ===\n");
 
@@ -185,31 +185,31 @@ print("Total storage size: " + stats.size + " bytes");
 
 
 // ============================================
-// 11. Update a Document
+// 11. 문서 업데이트
 // ============================================
 print("\n=== Updating a Document ===\n");
 
-// Update Alice's information
+// Alice의 정보 업데이트
 db.users.updateOne(
-  { name: "Alice Johnson" },  // find condition
-  { $set: { age: 29, city: "Seoul" } }  // update operation
+  { name: "Alice Johnson" },  // 조건 찾기
+  { $set: { age: 29, city: "Seoul" } }  // 업데이트 작업
 );
 
 print("Updated Alice's age to 29");
 
-// Show the updated document
+// 업데이트된 문서 표시
 var updatedAlice = db.users.findOne({ name: "Alice Johnson" });
 print("Updated document: " + JSON.stringify(updatedAlice, null, 2));
 
 
 // ============================================
-// 12. Delete a Document
+// 12. 문서 삭제
 // ============================================
 print("\n=== Deleting a Document ===\n");
 
 print("Before deletion - Total users: " + db.users.countDocuments());
 
-// Delete Charlie's document
+// Charlie의 문서 삭제
 db.users.deleteOne({ name: "Charlie Brown" });
 
 print("Deleted Charlie Brown's document");
@@ -217,19 +217,19 @@ print("After deletion - Total users: " + db.users.countDocuments());
 
 
 // ============================================
-// Summary & Key Concepts
+// 요약 및 핵심 개념
 // ============================================
 print("\n=== Key Takeaways ===");
-print("1. Documents are JSON-like objects with flexible structure");
-print("2. insertOne() adds a single document");
-print("3. insertMany() adds multiple documents at once");
-print("4. find() retrieves documents; findOne() gets the first match");
-print("5. Every document has an '_id' field (primary key)");
-print("6. _id is automatically generated as ObjectId if not provided");
-print("7. countDocuments() returns the number of documents");
-print("8. updateOne() modifies a document");
-print("9. deleteOne() removes a document");
-print("10. Queries use JSON syntax with operators like $gt, $set, etc.\n");
+print("1. 문서는 유연한 구조를 가진 JSON 형식 객체입니다");
+print("2. insertOne()은 단일 문서를 추가합니다");
+print("3. insertMany()는 여러 문서를 한 번에 추가합니다");
+print("4. find()는 문서를 조회합니다; findOne()은 첫 번째 일치 항목을 가져옵니다");
+print("5. 모든 문서는 '_id' 필드를 가집니다 (기본 키)");
+print("6. _id는 제공되지 않으면 자동으로 ObjectId로 생성됩니다");
+print("7. countDocuments()는 문서 개수를 반환합니다");
+print("8. updateOne()은 문서를 수정합니다");
+print("9. deleteOne()은 문서를 제거합니다");
+print("10. 쿼리는 $gt, $set 등의 연산자와 함께 JSON 문법을 사용합니다\n");
 
 print("=== What's Next ===");
 print("- Learn about more query operators in 03-queries");

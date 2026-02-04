@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Order domain model.
- * Demonstrates @DBRef for document references and embedded OrderItem list.
+ * Order 도메인 모델
+ * 문서 참조를 위한 @DBRef와 내장된 OrderItem 리스트를 시연합니다.
  */
 @Document(collection = "orders")
 public class Order {
@@ -30,7 +30,8 @@ public class Order {
     @Field("total_amount")
     private BigDecimal totalAmount;
 
-    private String status; // PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+    // 상태: PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+    private String status;
 
     @Field("order_date")
     private LocalDateTime orderDate;
@@ -59,7 +60,7 @@ public class Order {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    // Nested OrderItem class (embedded document)
+    // 중첩된 OrderItem 클래스 (내장 문서)
     public static class OrderItem {
         private String productId;
         private String productName;
@@ -76,7 +77,7 @@ public class Order {
             this.quantity = quantity;
         }
 
-        // Getters and Setters
+        // Getters와 Setters
         public String getProductId() {
             return productId;
         }
@@ -110,7 +111,7 @@ public class Order {
         }
     }
 
-    // Getters and Setters
+    // Getters와 Setters
     public String getId() {
         return id;
     }

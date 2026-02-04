@@ -13,12 +13,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Order document entity
+ * 주문(Order) 문서 엔티티
  *
- * Demonstrates:
- * - Complex document with embedded objects
- * - Array of embedded documents (items)
- * - Enum type storage
+ * 이 예제에서 배우는 것:
+ * - 내장된 객체를 포함한 복잡한 문서 구조
+ * - 내장된 문서 배열 (items)
+ * - Enum 타입 저장
  */
 @Document(collection = "orders")
 @Data

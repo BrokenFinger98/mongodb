@@ -1,21 +1,21 @@
 /**
- * Chapter 04: Query Operators - Sort, Limit, Skip
+ * Chapter 04: Query Operators - Sort, Limit, Skip (정렬, 제한, 건너뛰기)
  *
- * Query modifiers covered:
- * - sort(): order results by field(s)
- * - limit(): restrict number of documents returned
- * - skip(): skip specified number of documents
- * - Pagination patterns
- * - Performance considerations
+ * 다루는 쿼리 수정자:
+ * - sort(): 필드 기준으로 결과 정렬
+ * - limit(): 반환되는 문서 수 제한
+ * - skip(): 지정된 수의 문서 건너뛰기
+ * - 페이지네이션 패턴
+ * - 성능 고려사항
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-// Clean up previous data
+// 이전 데이터 정리
 db.employees.drop();
 
-// Insert sample employee data
+// 샘플 직원 데이터 삽입
 db.employees.insertMany([
     {
         employeeId: "E001",
@@ -130,9 +130,9 @@ db.employees.insertMany([
 ]);
 
 print("\n========================================");
-print("1. sort() - Single field ascending");
+print("1. sort() - 단일 필드 오름차순");
 print("SQL: SELECT * FROM employees ORDER BY salary ASC");
-print("Note: 1 = ascending, -1 = descending");
+print("참고: 1 = 오름차순, -1 = 내림차순");
 print("========================================");
 db.employees.find(
     {},
@@ -140,7 +140,7 @@ db.employees.find(
 ).sort({ salary: 1 });
 
 print("\n========================================");
-print("2. sort() - Single field descending");
+print("2. sort() - 단일 필드 내림차순");
 print("SQL: SELECT * FROM employees ORDER BY salary DESC");
 print("========================================");
 db.employees.find(
@@ -149,9 +149,9 @@ db.employees.find(
 ).sort({ salary: -1 });
 
 print("\n========================================");
-print("3. sort() - Multiple fields");
+print("3. sort() - 여러 필드");
 print("SQL: SELECT * FROM employees ORDER BY department ASC, salary DESC");
-print("First by department (ascending), then by salary (descending)");
+print("먼저 부서별 (오름차순), 그 다음 급여별 (내림차순)");
 print("========================================");
 db.employees.find(
     {},
@@ -159,7 +159,7 @@ db.employees.find(
 ).sort({ department: 1, salary: -1 });
 
 print("\n========================================");
-print("4. sort() - Nested field");
+print("4. sort() - 중첩 필드");
 print("SQL: SELECT * FROM employees ORDER BY performance.rating DESC");
 print("========================================");
 db.employees.find(
@@ -168,9 +168,9 @@ db.employees.find(
 ).sort({ "performance.rating": -1 });
 
 print("\n========================================");
-print("5. sort() - Date field");
+print("5. sort() - 날짜 필드");
 print("SQL: SELECT * FROM employees ORDER BY joinDate DESC");
-print("Newest employees first");
+print("최신 입사자 우선");
 print("========================================");
 db.employees.find(
     {},
@@ -178,9 +178,9 @@ db.employees.find(
 ).sort({ joinDate: -1 });
 
 print("\n========================================");
-print("6. limit() - Restrict number of results");
+print("6. limit() - 결과 수 제한");
 print("SQL: SELECT * FROM employees LIMIT 3");
-print("Get first 3 documents");
+print("첫 3개 문서 가져오기");
 print("========================================");
 db.employees.find(
     {},
@@ -188,9 +188,9 @@ db.employees.find(
 ).limit(3);
 
 print("\n========================================");
-print("7. sort() + limit() - Top N pattern");
+print("7. sort() + limit() - 상위 N 패턴");
 print("SQL: SELECT * FROM employees ORDER BY salary DESC LIMIT 3");
-print("Get top 3 highest-paid employees");
+print("급여 상위 3명 가져오기");
 print("========================================");
 db.employees.find(
     {},
@@ -198,9 +198,9 @@ db.employees.find(
 ).sort({ salary: -1 }).limit(3);
 
 print("\n========================================");
-print("8. skip() - Skip first N documents");
+print("8. skip() - 첫 N개 문서 건너뛰기");
 print("SQL: SELECT * FROM employees OFFSET 5");
-print("Skip first 5 documents");
+print("첫 5개 문서 건너뛰기");
 print("========================================");
 db.employees.find(
     {},
@@ -208,12 +208,12 @@ db.employees.find(
 ).skip(5);
 
 print("\n========================================");
-print("9. Pagination pattern: skip() + limit()");
+print("9. 페이지네이션 패턴: skip() + limit()");
 print("SQL: SELECT * FROM employees LIMIT 3 OFFSET 3");
-print("Page 2: Skip first 3, take next 3");
+print("페이지 2: 첫 3개 건너뛰고 다음 3개 가져오기");
 print("========================================");
 const pageSize = 3;
-const page = 2;  // 0-based: page 0, 1, 2, ...
+const page = 2;  // 0 기반: 페이지 0, 1, 2, ...
 db.employees.find(
     {},
     { name: 1, department: 1, salary: 1, _id: 0 }
@@ -222,8 +222,8 @@ db.employees.find(
  .limit(pageSize);
 
 print("\n========================================");
-print("10. Pagination with sorting");
-print("Get page 2 of employees sorted by salary (descending)");
+print("10. 정렬과 함께 페이지네이션");
+print("급여 기준 (내림차순) 정렬된 직원의 페이지 2 가져오기");
 print("========================================");
 db.employees.find(
     {},
@@ -233,9 +233,9 @@ db.employees.find(
  .limit(3);
 
 print("\n========================================");
-print("11. Query + Sort + Limit");
+print("11. 쿼리 + 정렬 + 제한");
 print("SQL: SELECT * FROM employees WHERE department = 'Engineering' ORDER BY salary DESC LIMIT 3");
-print("Top 3 engineers by salary");
+print("급여 기준 상위 3명의 엔지니어");
 print("========================================");
 db.employees.find(
     { department: "Engineering" },
@@ -243,27 +243,27 @@ db.employees.find(
 ).sort({ salary: -1 }).limit(3);
 
 print("\n========================================");
-print("12. Method chaining order (logical vs execution)");
-print("Note: MongoDB optimizes the order internally");
-print("All three are equivalent:");
+print("12. 메서드 체이닝 순서 (논리적 vs 실행)");
+print("참고: MongoDB는 내부적으로 순서를 최적화함");
+print("세 가지 모두 동등함:");
 print("========================================");
-print("\n[Version 1: sort → limit → skip]");
+print("\n[버전 1: sort → limit → skip]");
 db.employees.find({}, { name: 1, _id: 0 })
     .sort({ name: 1 })
     .limit(2)
     .skip(2);
 
-print("\n[Version 2: limit → skip → sort (same result)]");
+print("\n[버전 2: limit → skip → sort (동일한 결과)]");
 db.employees.find({}, { name: 1, _id: 0 })
     .limit(2)
     .skip(2)
     .sort({ name: 1 });
 
-print("\nNote: MongoDB internally executes in optimal order: sort → skip → limit");
+print("\n참고: MongoDB는 내부적으로 최적의 순서로 실행: sort → skip → limit");
 
 print("\n========================================");
-print("13. Real-world: Employee leaderboard");
-print("Top 5 performers by rating");
+print("13. 실전: 직원 리더보드");
+print("평점 기준 상위 5명");
 print("========================================");
 db.employees.find(
     {},
@@ -276,8 +276,8 @@ db.employees.find(
 ).sort({ "performance.rating": -1 }).limit(5);
 
 print("\n========================================");
-print("14. Real-world: Recent hires");
-print("5 most recently joined employees");
+print("14. 실전: 최근 입사자");
+print("가장 최근에 입사한 5명");
 print("========================================");
 db.employees.find(
     {},
@@ -290,8 +290,8 @@ db.employees.find(
 ).sort({ joinDate: -1 }).limit(5);
 
 print("\n========================================");
-print("15. Real-world: Department salary analysis");
-print("Top 2 earners in Engineering department");
+print("15. 실전: 부서 급여 분석");
+print("Engineering 부서 상위 2명의 고소득자");
 print("========================================");
 db.employees.find(
     { department: "Engineering" },
@@ -304,7 +304,7 @@ db.employees.find(
 ).sort({ salary: -1 }).limit(2);
 
 print("\n========================================");
-print("16. Real-world: Pagination helper function");
+print("16. 실전: 페이지네이션 헬퍼 함수");
 print("========================================");
 function getPage(collection, query, projection, sortField, page, pageSize) {
     const skip = (page - 1) * pageSize;
@@ -315,7 +315,7 @@ function getPage(collection, query, projection, sortField, page, pageSize) {
         .toArray();
 }
 
-print("Getting page 2 of Engineering employees:");
+print("Engineering 직원의 페이지 2 가져오기:");
 const engineeringPage2 = getPage(
     db.employees,
     { department: "Engineering" },
@@ -327,34 +327,34 @@ const engineeringPage2 = getPage(
 printjson(engineeringPage2);
 
 print("\n========================================");
-print("17. Performance consideration: Using indexes");
-print("Create index on commonly sorted field");
+print("17. 성능 고려사항: 인덱스 사용");
+print("자주 정렬되는 필드에 인덱스 생성");
 print("========================================");
 db.employees.createIndex({ salary: -1 });
-print("Index created on salary (descending)");
+print("salary (내림차순)에 인덱스 생성됨");
 
-// Now queries sorting by salary will be faster
+// 이제 salary로 정렬하는 쿼리가 더 빠름
 db.employees.find(
     {},
     { name: 1, salary: 1, _id: 0 }
 ).sort({ salary: -1 }).limit(5);
 
 print("\n========================================");
-print("18. Performance: Compound index for sort + filter");
-print("When filtering and sorting, create compound index");
+print("18. 성능: 정렬 + 필터를 위한 복합 인덱스");
+print("필터링과 정렬을 할 때 복합 인덱스 생성");
 print("========================================");
 db.employees.createIndex({ department: 1, salary: -1 });
-print("Compound index created: department (asc) + salary (desc)");
+print("복합 인덱스 생성됨: department (오름차순) + salary (내림차순)");
 
-// Optimized query
+// 최적화된 쿼리
 db.employees.find(
     { department: "Engineering" },
     { name: 1, salary: 1, _id: 0 }
 ).sort({ salary: -1 }).limit(3);
 
 print("\n========================================");
-print("19. Count with pagination");
-print("Total count + paginated results");
+print("19. 페이지네이션과 함께 개수 세기");
+print("전체 개수 + 페이지네이션된 결과");
 print("========================================");
 const query = { department: "Engineering" };
 const totalCount = db.employees.countDocuments(query);
@@ -363,34 +363,34 @@ const results = db.employees.find(
     { name: 1, salary: 1, _id: 0 }
 ).sort({ salary: -1 }).skip(0).limit(3).toArray();
 
-print(`Total Engineering employees: ${totalCount}`);
-print(`Showing page 1 (${results.length} results):`);
+print(`총 Engineering 직원: ${totalCount}`);
+print(`페이지 1 표시 (${results.length}개 결과):`);
 printjson(results);
 
 print("\n========================================");
-print("20. Pagination best practices");
+print("20. 페이지네이션 모범 사례");
 print("========================================");
-print("DO:");
-print("  - Always use sort() with skip() for consistent pagination");
-print("  - Create indexes on sort fields for performance");
-print("  - Use compound indexes for filter + sort queries");
-print("  - Consider cursor-based pagination for large datasets");
-print("  - Return total count separately for UI pagination");
+print("해야 할 것:");
+print("  - 일관된 페이지네이션을 위해 항상 skip()과 함께 sort() 사용");
+print("  - 성능을 위해 정렬 필드에 인덱스 생성");
+print("  - 필터 + 정렬 쿼리에 복합 인덱스 사용");
+print("  - 대용량 데이터셋에는 커서 기반 페이지네이션 고려");
+print("  - UI 페이지네이션을 위해 전체 개수를 별도로 반환");
 print("");
-print("DON'T:");
-print("  - Use skip() with large offsets (slow for deep pagination)");
-print("  - Skip creating indexes on frequently sorted fields");
-print("  - Forget to sort when using skip() (results may vary)");
+print("하지 않아야 할 것:");
+print("  - 큰 오프셋과 함께 skip() 사용 (깊은 페이지네이션에 느림)");
+print("  - 자주 정렬되는 필드에 인덱스 생성 건너뛰기");
+print("  - skip()을 사용할 때 정렬을 잊음 (결과가 달라질 수 있음)");
 print("");
-print("For large datasets (skip > 1000), consider:");
-print("  - Cursor-based pagination using _id or indexed field");
-print("  - Example: find({ _id: { $gt: lastSeenId } }).limit(pageSize)");
+print("대용량 데이터셋 (skip > 1000)의 경우 고려:");
+print("  - _id 또는 인덱싱된 필드를 사용한 커서 기반 페이지네이션");
+print("  - 예시: find({ _id: { $gt: lastSeenId } }).limit(pageSize)");
 
 print("\n========================================");
-print("21. Alternative: Cursor-based pagination");
-print("Better for large datasets");
+print("21. 대안: 커서 기반 페이지네이션");
+print("대용량 데이터셋에 더 좋음");
 print("========================================");
-print("\n[First page]");
+print("\n[첫 페이지]");
 const firstPage = db.employees.find(
     {},
     { employeeId: 1, name: 1, salary: 1, _id: 1 }
@@ -399,7 +399,7 @@ printjson(firstPage);
 
 if (firstPage.length > 0) {
     const lastId = firstPage[firstPage.length - 1]._id;
-    print(`\n[Next page - using cursor after ${lastId}]`);
+    print(`\n[다음 페이지 - ${lastId} 이후 커서 사용]`);
     const nextPage = db.employees.find(
         { _id: { $gt: lastId } },
         { employeeId: 1, name: 1, salary: 1, _id: 1 }
@@ -408,12 +408,12 @@ if (firstPage.length > 0) {
 }
 
 print("\n========================================");
-print("Expected Output Summary:");
+print("예상 출력 요약:");
 print("========================================");
-print("- Total employees: 10");
-print("- Highest salary: Jung Sora (105M)");
-print("- Top 3 performers: Jung (4.9), Kim (4.8), Choi (4.7)");
-print("- Engineering employees: 6");
-print("- Page size 3 gives 4 total pages");
-print("- Always use indexes for sort operations on large collections");
-print("- Use cursor-based pagination for better performance at scale");
+print("- 총 직원: 10명");
+print("- 최고 급여: Jung Sora (105M)");
+print("- 상위 3명 성과자: Jung (4.9), Kim (4.8), Choi (4.7)");
+print("- Engineering 직원: 6명");
+print("- 페이지 크기 3은 총 4페이지");
+print("- 대용량 컬렉션의 정렬 작업에는 항상 인덱스 사용");
+print("- 대규모 환경에서 더 나은 성능을 위해 커서 기반 페이지네이션 사용");

@@ -1,32 +1,32 @@
 /**
  * 06. $addFields, $bucket, and $bucketAuto
  *
- * Learning objectives:
- * - $addFields: Add new computed fields without excluding existing ones
- * - $set: Alias for $addFields
- * - $bucket: Group documents into ranges (manual boundaries)
- * - $bucketAuto: Automatic bucketing by count
- * - Use cases: categorization, histogram, data enrichment
+ * 학습 목표:
+ * - $addFields: 기존 필드를 제외하지 않고 새로운 계산 필드 추가
+ * - $set: $addFields의 별칭
+ * - $bucket: 범위별로 문서 그룹화 (수동 경계값)
+ * - $bucketAuto: 개수 기준 자동 버킷팅
+ * - 사용 사례: 분류, 히스토그램, 데이터 강화
  *
- * Difference from $project:
- * - $project: Must explicitly include all fields you want to keep
- * - $addFields: Adds new fields while preserving all existing fields
+ * $project와의 차이:
+ * - $project: 유지하려는 모든 필드를 명시적으로 포함해야 함
+ * - $addFields: 모든 기존 필드를 유지하면서 새 필드 추가
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 데이터 정리
 db.orders.drop();
 db.products.drop();
 db.customers.drop();
 db.sales.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.customers.insertMany([
     { _id: "C001", name: "Alice", age: 28, city: "Seoul", memberSince: new Date("2023-01-15") },
@@ -66,14 +66,14 @@ db.orders.insertMany([
     { orderNumber: "ORD015", customerId: "C006", totalAmount: 560000, orderDate: new Date("2024-04-20") }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $addFields
+// Example 1: 기본 $addFields
 // ============================================================
 
-print("\n=== Example 1: Add computed fields with $addFields ===");
-print("All original fields are preserved\n");
+print("\n=== Example 1: $addFields로 계산된 필드 추가 ===");
+print("모든 원본 필드가 유지됩니다\n");
 
 db.products.aggregate([
     {
@@ -91,12 +91,12 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: Comparison - $addFields vs $project
+// Example 2: 비교 - $addFields vs $project
 // ============================================================
 
 print("\n=== Example 2: $addFields vs $project ===");
 
-print("\nUsing $project (must list all fields to keep):");
+print("\n$project 사용 (유지할 모든 필드를 나열해야 함):");
 db.products.aggregate([
     {
         $project: {
@@ -104,33 +104,33 @@ db.products.aggregate([
             price: 1,
             cost: 1,
             profit: { $subtract: ["$price", "$cost"] }
-            // category, stock, _id are lost unless explicitly included
+            // category, stock, _id는 명시적으로 포함하지 않으면 손실됨
         }
     },
     { $limit: 2 }
 ]).forEach(printjson);
 
-print("\nUsing $addFields (all fields preserved automatically):");
+print("\n$addFields 사용 (모든 필드가 자동으로 유지됨):");
 db.products.aggregate([
     {
         $addFields: {
             profit: { $subtract: ["$price", "$cost"] }
-            // All original fields (category, stock, etc.) are preserved
+            // 모든 원본 필드(category, stock 등)가 유지됨
         }
     },
     { $limit: 2 }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: $set (alias for $addFields)
+// Example 3: $set ($addFields의 별칭)
 // ============================================================
 
-print("\n=== Example 3: $set (same as $addFields) ===");
-print("$set and $addFields are identical\n");
+print("\n=== Example 3: $set ($addFields와 동일) ===");
+print("$set과 $addFields는 동일합니다\n");
 
 db.products.aggregate([
     {
-        $set: {  // Exactly same as $addFields
+        $set: {  // $addFields와 정확히 동일
             stockValue: { $multiply: ["$cost", "$stock"] },
             inventoryStatus: {
                 $cond: {
@@ -149,11 +149,11 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: Add date extraction fields
+// Example 4: 날짜 추출 필드 추가
 // ============================================================
 
-print("\n=== Example 4: Extract date components ===");
-print("Add year, month, day fields from orderDate\n");
+print("\n=== Example 4: 날짜 구성 요소 추출 ===");
+print("orderDate에서 연도, 월, 일 필드 추가\n");
 
 db.orders.aggregate([
     {
@@ -171,18 +171,18 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: $bucket - Manual price ranges
+// Example 5: $bucket - 수동 가격 범위
 // ============================================================
 
-print("\n=== Example 5: $bucket - Group orders by price ranges ===");
-print("Create manual buckets with custom boundaries\n");
+print("\n=== Example 5: $bucket - 가격 범위별 주문 그룹화 ===");
+print("사용자 정의 경계값으로 수동 버킷 생성\n");
 
 db.orders.aggregate([
     {
         $bucket: {
-            groupBy: "$totalAmount",          // Field to bucket by
-            boundaries: [0, 100000, 300000, 600000, 1000000, 2000000],  // Bucket boundaries
-            default: "Other",                 // For values outside boundaries
+            groupBy: "$totalAmount",          // 버킷팅할 필드
+            boundaries: [0, 100000, 300000, 600000, 1000000, 2000000],  // 버킷 경계값
+            default: "Other",                 // 경계값 밖의 값들
             output: {
                 count: { $sum: 1 },
                 orders: { $push: "$orderNumber" },
@@ -194,17 +194,17 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: $bucket - Customer age groups
+// Example 6: $bucket - 고객 연령대
 // ============================================================
 
-print("\n=== Example 6: $bucket - Customer age demographics ===");
-print("Segment customers by age groups\n");
+print("\n=== Example 6: $bucket - 고객 연령대 인구통계 ===");
+print("연령대별 고객 세분화\n");
 
 db.customers.aggregate([
     {
         $bucket: {
             groupBy: "$age",
-            boundaries: [0, 25, 35, 50, 100],  // Age ranges
+            boundaries: [0, 25, 35, 50, 100],  // 연령 범위
             default: "Other",
             output: {
                 count: { $sum: 1 },
@@ -217,17 +217,17 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: $bucketAuto - Automatic bucketing
+// Example 7: $bucketAuto - 자동 버킷팅
 // ============================================================
 
-print("\n=== Example 7: $bucketAuto - Automatic price buckets ===");
-print("MongoDB automatically determines bucket boundaries\n");
+print("\n=== Example 7: $bucketAuto - 자동 가격 버킷 ===");
+print("MongoDB가 자동으로 버킷 경계값 결정\n");
 
 db.orders.aggregate([
     {
         $bucketAuto: {
             groupBy: "$totalAmount",
-            buckets: 4,                       // Number of buckets (MongoDB determines boundaries)
+            buckets: 4,                       // 버킷 개수 (MongoDB가 경계값 결정)
             output: {
                 count: { $sum: 1 },
                 minAmount: { $min: "$totalAmount" },
@@ -239,11 +239,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: $bucketAuto with granularity
+// Example 8: granularity가 있는 $bucketAuto
 // ============================================================
 
-print("\n=== Example 8: $bucketAuto with granularity ===");
-print("Use preferred numbers for bucket boundaries\n");
+print("\n=== Example 8: granularity가 있는 $bucketAuto ===");
+print("버킷 경계값에 선호 숫자 사용\n");
 
 db.orders.aggregate([
     {
@@ -261,14 +261,14 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Combine $addFields with $bucket
+// Example 9: $addFields와 $bucket 결합
 // ============================================================
 
-print("\n=== Example 9: Add fields then bucket ===");
-print("Calculate profit margin then group by ranges\n");
+print("\n=== Example 9: 필드 추가 후 버킷팅 ===");
+print("수익률 계산 후 범위별 그룹화\n");
 
 db.products.aggregate([
-    // Step 1: Add profit margin field
+    // 1단계: 수익률 필드 추가
     {
         $addFields: {
             profitMargin: {
@@ -279,11 +279,11 @@ db.products.aggregate([
             }
         }
     },
-    // Step 2: Bucket by profit margin
+    // 2단계: 수익률별 버킷팅
     {
         $bucket: {
             groupBy: "$profitMargin",
-            boundaries: [0, 20, 30, 40, 100],  // Profit margin ranges
+            boundaries: [0, 20, 30, 40, 100],  // 수익률 범위
             default: "Other",
             output: {
                 count: { $sum: 1 },
@@ -296,19 +296,19 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: Complex field calculations
+// Example 10: 복잡한 필드 계산
 // ============================================================
 
-print("\n=== Example 10: Multiple computed fields ===");
-print("Add multiple calculated fields at once\n");
+print("\n=== Example 10: 여러 계산된 필드 ===");
+print("한 번에 여러 계산 필드 추가\n");
 
 db.orders.aggregate([
     {
         $addFields: {
-            // Date fields
+            // 날짜 필드
             orderYear: { $year: "$orderDate" },
             orderMonth: { $month: "$orderDate" },
-            // Categorization
+            // 분류
             orderSize: {
                 $switch: {
                     branches: [
@@ -319,7 +319,7 @@ db.orders.aggregate([
                     default: "Extra Large"
                 }
             },
-            // Discount calculation (hypothetical)
+            // 할인 계산 (가상)
             discount: {
                 $cond: {
                     if: { $gte: ["$totalAmount", 500000] },
@@ -345,14 +345,14 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Real-world example - Customer segmentation
+// Example 11: 실전 예제 - 고객 세분화
 // ============================================================
 
-print("\n=== Example 11: Customer segmentation by total spending ===");
-print("Calculate total spending per customer and segment them\n");
+print("\n=== Example 11: 총 지출액 기준 고객 세분화 ===");
+print("고객별 총 지출액 계산 후 세분화\n");
 
 db.orders.aggregate([
-    // Group by customer
+    // 고객별 그룹화
     {
         $group: {
             _id: "$customerId",
@@ -360,7 +360,7 @@ db.orders.aggregate([
             orderCount: { $sum: 1 }
         }
     },
-    // Add segment field
+    // 세그먼트 필드 추가
     {
         $addFields: {
             customerSegment: {
@@ -380,11 +380,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 12: Histogram with $bucketAuto
+// Example 12: $bucketAuto로 히스토그램
 // ============================================================
 
-print("\n=== Example 12: Order amount histogram ===");
-print("Create a histogram showing order distribution\n");
+print("\n=== Example 12: 주문 금액 히스토그램 ===");
+print("주문 분포를 보여주는 히스토그램 생성\n");
 
 db.orders.aggregate([
     {
@@ -399,7 +399,7 @@ db.orders.aggregate([
             }
         }
     },
-    // Add visual bar
+    // 시각적 막대 추가
     {
         $addFields: {
             visualBar: {
@@ -414,11 +414,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 13: Time-based bucketing
+// Example 13: 시간 기반 버킷팅
 // ============================================================
 
-print("\n=== Example 13: Monthly order analysis ===");
-print("Extract month then bucket by order count\n");
+print("\n=== Example 13: 월별 주문 분석 ===");
+print("월 추출 후 주문 수로 버킷팅\n");
 
 db.orders.aggregate([
     {
@@ -449,20 +449,20 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Product profitability analysis");
-print("Requirements:");
-print("  1. Calculate profit and profit margin for each product");
-print("  2. Add a profitability category (High >30%, Medium 20-30%, Low <20%)");
-print("  3. Group products by profit margin ranges using $bucket");
-print("  4. Show count and average margin per bucket\n");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 제품 수익성 분석");
+print("요구사항:");
+print("  1. 각 제품의 수익과 수익률 계산");
+print("  2. 수익성 카테고리 추가 (High >30%, Medium 20-30%, Low <20%)");
+print("  3. $bucket을 사용해 수익률 범위별로 제품 그룹화");
+print("  4. 버킷당 개수와 평균 수익률 표시\n");
+print("해답:\n");
 
 db.products.aggregate([
-    // Step 1: Add profit calculations
+    // 1단계: 수익 계산 추가
     {
         $addFields: {
             profit: { $subtract: ["$price", "$cost"] },
@@ -505,7 +505,7 @@ db.products.aggregate([
             }
         }
     },
-    // Step 2: Bucket by profit margin
+    // 2단계: 수익률별 버킷팅
     {
         $bucket: {
             groupBy: "$profitMargin",
@@ -521,4 +521,4 @@ db.products.aggregate([
     }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

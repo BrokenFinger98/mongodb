@@ -1,32 +1,32 @@
 /**
- * 08. Real-World Aggregation Examples
+ * 08. 실무 Aggregation 예제
  *
- * Learning objectives:
- * - Monthly sales report with trends
- * - Customer segmentation (RFM analysis)
- * - Top products by category
- * - Revenue analysis with multiple dimensions
- * - Cohort analysis
- * - Advanced reporting patterns
+ * 학습 목표:
+ * - 월별 매출 리포트와 트렌드 분석
+ * - 고객 세분화 (RFM 분석)
+ * - 카테고리별 상위 제품
+ * - 다차원 매출 분석
+ * - 코호트 분석
+ * - 고급 리포팅 패턴
  *
- * These examples demonstrate practical business scenarios
- * combining multiple aggregation stages and techniques
+ * 이 예제들은 여러 aggregation 단계와 기법을 결합한
+ * 실무 비즈니스 시나리오를 보여줍니다
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 정리
 db.orders.drop();
 db.customers.drop();
 db.products.drop();
 db.orderItems.drop();
 
-// Insert comprehensive sample data
-print("\n=== Inserting sample data ===");
+// 포괄적인 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.customers.insertMany([
     { _id: "C001", name: "Alice Kim", email: "alice@test.com", city: "Seoul", joinDate: new Date("2023-01-15"), segment: null },
@@ -52,7 +52,7 @@ db.products.insertMany([
     { _id: "P010", name: "Bookshelf", category: "furniture", subCategory: "storage", price: 150000, cost: 95000, brand: "OfficePro" }
 ]);
 
-// Generate realistic orders across multiple months
+// 여러 달에 걸쳐 현실적인 주문 생성
 const orders = [];
 const orderItems = [];
 let orderNum = 1;
@@ -72,9 +72,9 @@ const generateOrders = () => {
         { id: "P010", price: 150000 }
     ];
 
-    // Generate orders for Jan-Apr 2024
+    // 2024년 1-4월 주문 생성
     for (let month = 0; month < 4; month++) {
-        const ordersInMonth = 8 + Math.floor(Math.random() * 5); // 8-12 orders per month
+        const ordersInMonth = 8 + Math.floor(Math.random() * 5); // 월별 8-12개 주문
 
         for (let i = 0; i < ordersInMonth; i++) {
             const customerId = customers[Math.floor(Math.random() * customers.length)];
@@ -83,14 +83,14 @@ const generateOrders = () => {
             const orderId = `O${String(orderNum).padStart(3, '0')}`;
             const orderNumber = `ORD${String(orderNum).padStart(3, '0')}`;
 
-            // Random 1-3 items per order
+            // 주문당 랜덤 1-3개 아이템
             const itemCount = 1 + Math.floor(Math.random() * 3);
             let totalAmount = 0;
             const items = [];
 
             for (let j = 0; j < itemCount; j++) {
                 const product = products[Math.floor(Math.random() * products.length)];
-                const quantity = 1 + Math.floor(Math.random() * 2); // 1-2 quantity
+                const quantity = 1 + Math.floor(Math.random() * 2); // 수량 1-2개
                 const itemTotal = product.price * quantity;
                 totalAmount += itemTotal;
 
@@ -129,23 +129,23 @@ print(`Inserted ${db.orders.countDocuments()} orders`);
 print("Sample data ready!\n");
 
 // ============================================================
-// Example 1: Monthly Sales Report
+// 예제 1: 월별 매출 리포트
 // ============================================================
 
-print("\n=== Example 1: Monthly Sales Report ===");
-print("Business question: What are our monthly sales trends?\n");
+print("\n=== 예제 1: 월별 매출 리포트 ===");
+print("비즈니스 질문: 월별 매출 트렌드는 어떻게 되나요?\n");
 
 db.orders.aggregate([
-    // Only completed orders
+    // 완료된 주문만
     { $match: { status: "completed" } },
-    // Extract year and month
+    // 연도와 월 추출
     {
         $addFields: {
             year: { $year: "$orderDate" },
             month: { $month: "$orderDate" }
         }
     },
-    // Group by year-month
+    // 연-월로 그룹화
     {
         $group: {
             _id: {
@@ -158,7 +158,7 @@ db.orders.aggregate([
             uniqueCustomers: { $addToSet: "$customerId" }
         }
     },
-    // Add month name and customer count
+    // 월 이름과 고객 수 추가
     {
         $addFields: {
             monthName: {
@@ -175,9 +175,9 @@ db.orders.aggregate([
             uniqueCustomerCount: { $size: "$uniqueCustomers" }
         }
     },
-    // Sort by date
+    // 날짜순 정렬
     { $sort: { "_id.year": 1, "_id.month": 1 } },
-    // Format output
+    // 출력 형식화
     {
         $project: {
             _id: 0,
@@ -191,16 +191,16 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: Top Products by Revenue
+// 예제 2: 매출 기준 상위 제품
 // ============================================================
 
-print("\n=== Example 2: Top 5 Products by Revenue ===");
-print("Business question: Which products generate the most revenue?\n");
+print("\n=== 예제 2: 매출 기준 상위 5개 제품 ===");
+print("비즈니스 질문: 어떤 제품이 가장 많은 매출을 발생시키나요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
     { $unwind: "$items" },
-    // Group by product
+    // 제품별 그룹화
     {
         $group: {
             _id: "$items.productId",
@@ -209,7 +209,7 @@ db.orders.aggregate([
             orderCount: { $sum: 1 }
         }
     },
-    // Join with products to get details
+    // 제품 상세 정보를 얻기 위해 조인
     {
         $lookup: {
             from: "products",
@@ -219,7 +219,7 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$productInfo" },
-    // Calculate profit
+    // 이익 계산
     {
         $addFields: {
             totalCost: { $multiply: ["$totalQuantitySold", "$productInfo.cost"] },
@@ -231,10 +231,10 @@ db.orders.aggregate([
             }
         }
     },
-    // Sort by revenue
+    // 매출순 정렬
     { $sort: { totalRevenue: -1 } },
     { $limit: 5 },
-    // Format output
+    // 출력 형식화
     {
         $project: {
             _id: 0,
@@ -262,15 +262,15 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: Customer Segmentation (RFM Analysis)
+// 예제 3: 고객 세분화 (RFM 분석)
 // ============================================================
 
-print("\n=== Example 3: Customer Segmentation (Recency, Frequency, Monetary) ===");
-print("Business question: How do we segment our customers?\n");
+print("\n=== 예제 3: 고객 세분화 (Recency, Frequency, Monetary) ===");
+print("비즈니스 질문: 고객을 어떻게 세분화할 수 있나요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
-    // Group by customer
+    // 고객별 그룹화
     {
         $group: {
             _id: "$customerId",
@@ -280,18 +280,18 @@ db.orders.aggregate([
             avgOrderValue: { $avg: "$totalAmount" }
         }
     },
-    // Calculate recency (days since last order)
+    // Recency 계산 (마지막 주문 이후 일수)
     {
         $addFields: {
             recency: {
                 $divide: [
                     { $subtract: [new Date(), "$lastOrderDate"] },
-                    1000 * 60 * 60 * 24  // Convert to days
+                    1000 * 60 * 60 * 24  // 일수로 변환
                 ]
             }
         }
     },
-    // Join with customer info
+    // 고객 정보와 조인
     {
         $lookup: {
             from: "customers",
@@ -301,13 +301,13 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$customerInfo" },
-    // Segment customers
+    // 고객 세분화
     {
         $addFields: {
             segment: {
                 $switch: {
                     branches: [
-                        // VIP: Recent (< 30 days), Frequent (>= 5 orders), High value (>= 1M)
+                        // VIP: 최근 (< 30일), 빈도 높음 (>= 5 주문), 고가치 (>= 100만원)
                         {
                             case: {
                                 $and: [
@@ -318,7 +318,7 @@ db.orders.aggregate([
                             },
                             then: "VIP"
                         },
-                        // Loyal: Recent (< 60 days), Frequent (>= 3 orders)
+                        // 충성: 최근 (< 60일), 빈도 높음 (>= 3 주문)
                         {
                             case: {
                                 $and: [
@@ -328,7 +328,7 @@ db.orders.aggregate([
                             },
                             then: "Loyal"
                         },
-                        // At Risk: Not recent (>= 60 days) but was frequent
+                        // 위험: 오래됨 (>= 60일) 하지만 빈도는 높았음
                         {
                             case: {
                                 $and: [
@@ -338,7 +338,7 @@ db.orders.aggregate([
                             },
                             then: "At Risk"
                         },
-                        // New: Recent (< 30 days), few orders
+                        // 신규: 최근 (< 30일), 적은 주문
                         {
                             case: {
                                 $and: [
@@ -354,9 +354,9 @@ db.orders.aggregate([
             }
         }
     },
-    // Sort by total spent
+    // 총 지출액순 정렬
     { $sort: { totalSpent: -1 } },
-    // Format output
+    // 출력 형식화
     {
         $project: {
             _id: 0,
@@ -374,16 +374,16 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: Category Performance Analysis
+// 예제 4: 카테고리 성과 분석
 // ============================================================
 
-print("\n=== Example 4: Category Performance Analysis ===");
-print("Business question: How are different categories performing?\n");
+print("\n=== 예제 4: 카테고리 성과 분석 ===");
+print("비즈니스 질문: 각 카테고리의 성과는 어떤가요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
     { $unwind: "$items" },
-    // Join with products
+    // 제품 정보와 조인
     {
         $lookup: {
             from: "products",
@@ -393,7 +393,7 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$product" },
-    // Group by category
+    // 카테고리별 그룹화
     {
         $group: {
             _id: "$product.category",
@@ -404,7 +404,7 @@ db.orders.aggregate([
             totalCost: { $sum: { $multiply: ["$items.quantity", "$product.cost"] } }
         }
     },
-    // Calculate metrics
+    // 지표 계산
     {
         $addFields: {
             totalProfit: { $subtract: ["$totalRevenue", "$totalCost"] },
@@ -435,14 +435,14 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: Cohort Analysis (Customer Retention)
+// 예제 5: 코호트 분석 (고객 유지율)
 // ============================================================
 
-print("\n=== Example 5: Customer Cohort Analysis ===");
-print("Business question: When did customers first purchase and are they still active?\n");
+print("\n=== 예제 5: 고객 코호트 분석 ===");
+print("비즈니스 질문: 고객들이 언제 첫 구매를 했고, 여전히 활성 상태인가요?\n");
 
 db.customers.aggregate([
-    // Lookup first order
+    // 첫 주문 조회
     {
         $lookup: {
             from: "orders",
@@ -456,7 +456,7 @@ db.customers.aggregate([
             as: "firstOrder"
         }
     },
-    // Lookup last order
+    // 마지막 주문 조회
     {
         $lookup: {
             from: "orders",
@@ -470,7 +470,7 @@ db.customers.aggregate([
             as: "lastOrder"
         }
     },
-    // Lookup total orders
+    // 전체 주문 조회
     {
         $lookup: {
             from: "orders",
@@ -488,12 +488,12 @@ db.customers.aggregate([
             as: "orderStats"
         }
     },
-    // Only customers with orders
+    // 주문이 있는 고객만
     { $match: { "firstOrder.0": { $exists: true } } },
     { $unwind: "$firstOrder" },
     { $unwind: "$lastOrder" },
     { $unwind: { path: "$orderStats", preserveNullAndEmptyArrays: true } },
-    // Calculate metrics
+    // 지표 계산
     {
         $addFields: {
             cohortMonth: {
@@ -529,7 +529,7 @@ db.customers.aggregate([
             }
         }
     },
-    // Group by cohort
+    // 코호트별 그룹화
     {
         $group: {
             _id: "$cohortMonth",
@@ -569,16 +569,16 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: Revenue Breakdown by Multiple Dimensions
+// 예제 6: 다차원 매출 분석
 // ============================================================
 
-print("\n=== Example 6: Revenue Breakdown (Category + Month) ===");
-print("Business question: How does each category perform monthly?\n");
+print("\n=== 예제 6: 매출 분석 (카테고리 + 월) ===");
+print("비즈니스 질문: 각 카테고리의 월별 성과는 어떤가요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
     { $unwind: "$items" },
-    // Join with products
+    // 제품 정보와 조인
     {
         $lookup: {
             from: "products",
@@ -588,7 +588,7 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$product" },
-    // Group by category and month
+    // 카테고리와 월별 그룹화
     {
         $group: {
             _id: {
@@ -600,7 +600,7 @@ db.orders.aggregate([
             quantity: { $sum: "$items.quantity" }
         }
     },
-    // Add month name
+    // 월 이름 추가
     {
         $addFields: {
             monthName: {
@@ -629,15 +629,15 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: Top Customers by City
+// 예제 7: 도시별 최고 고객
 // ============================================================
 
-print("\n=== Example 7: Top Customer per City ===");
-print("Business question: Who is the best customer in each city?\n");
+print("\n=== 예제 7: 도시별 최고 고객 ===");
+print("비즈니스 질문: 각 도시에서 가장 우수한 고객은 누구인가요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
-    // Group by customer
+    // 고객별 그룹화
     {
         $group: {
             _id: "$customerId",
@@ -645,7 +645,7 @@ db.orders.aggregate([
             orderCount: { $sum: 1 }
         }
     },
-    // Join customer info
+    // 고객 정보 조인
     {
         $lookup: {
             from: "customers",
@@ -655,9 +655,9 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$customer" },
-    // Sort by city and total spent
+    // 도시와 총 지출액 기준 정렬
     { $sort: { "customer.city": 1, totalSpent: -1 } },
-    // Group by city and get top customer
+    // 도시별 그룹화 및 최고 고객 추출
     {
         $group: {
             _id: "$customer.city",
@@ -682,25 +682,25 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: Product Bundle Analysis
+// 예제 8: 제품 번들 분석
 // ============================================================
 
-print("\n=== Example 8: Frequently Bought Together ===");
-print("Business question: Which products are often purchased together?\n");
+print("\n=== 예제 8: 함께 자주 구매된 제품 ===");
+print("비즈니스 질문: 어떤 제품들이 함께 구매되나요?\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
-    // Only orders with multiple items
+    // 여러 아이템이 있는 주문만
     { $match: { $expr: { $gt: [{ $size: "$items" }, 1] } } },
     { $unwind: "$items" },
-    // Group by order to get product combinations
+    // 주문별로 그룹화하여 제품 조합 얻기
     {
         $group: {
             _id: "$_id",
             products: { $push: "$items.productId" }
         }
     },
-    // Create product pairs
+    // 제품 쌍 생성
     { $unwind: "$products" },
     {
         $lookup: {
@@ -716,7 +716,7 @@ db.orders.aggregate([
         }
     },
     { $unwind: "$pairedProducts" },
-    // Group by product pair
+    // 제품 쌍별로 그룹화
     {
         $group: {
             _id: {
@@ -728,7 +728,7 @@ db.orders.aggregate([
     },
     { $sort: { frequency: -1 } },
     { $limit: 10 },
-    // Lookup product names
+    // 제품명 조회
     {
         $lookup: {
             from: "products",
@@ -758,4 +758,4 @@ db.orders.aggregate([
     }
 ]).forEach(printjson);
 
-print("\n=== All real-world examples completed! ===\n");
+print("\n=== 모든 실무 예제 완료! ===\n");

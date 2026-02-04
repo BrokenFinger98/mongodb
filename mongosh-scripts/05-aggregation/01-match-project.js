@@ -1,13 +1,13 @@
 /**
- * 01. $match and $project Basics
+ * 01. $match와 $project 기본
  *
- * Learning objectives:
- * - $match: Filter documents (equivalent to SQL WHERE)
- * - $project: Select and transform fields (equivalent to SQL SELECT)
- * - Field inclusion/exclusion
- * - Computed fields and expressions
+ * 학습 목표:
+ * - $match: 문서 필터링 (SQL WHERE와 동일)
+ * - $project: 필드 선택 및 변환 (SQL SELECT와 동일)
+ * - 필드 포함/제외
+ * - 계산 필드 및 표현식
  *
- * SQL comparison:
+ * SQL 비교:
  * SELECT name, email FROM users WHERE status = 'active'
  * ->
  * db.users.aggregate([
@@ -17,18 +17,18 @@
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 정리
 db.orders.drop();
 db.customers.drop();
 db.products.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.customers.insertMany([
     { _id: "C001", name: "Alice", email: "alice@test.com", city: "Seoul", status: "active" },
@@ -104,25 +104,25 @@ db.orders.insertMany([
     }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $match - Filter documents
+// 예제 1: 기본 $match - 문서 필터링
 // ============================================================
 
-print("\n=== Example 1: Basic $match ===");
-print("SQL equivalent: SELECT * FROM orders WHERE status = 'completed'\n");
+print("\n=== 예제 1: 기본 $match ===");
+print("SQL 동일: SELECT * FROM orders WHERE status = 'completed'\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: $match with multiple conditions
+// 예제 2: 여러 조건을 가진 $match
 // ============================================================
 
-print("\n=== Example 2: $match with multiple conditions ===");
-print("SQL equivalent: SELECT * FROM orders WHERE status = 'completed' AND totalAmount >= 300000\n");
+print("\n=== 예제 2: 여러 조건을 가진 $match ===");
+print("SQL 동일: SELECT * FROM orders WHERE status = 'completed' AND totalAmount >= 300000\n");
 
 db.orders.aggregate([
     {
@@ -134,11 +134,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: $match with date range
+// 예제 3: 날짜 범위를 사용한 $match
 // ============================================================
 
-print("\n=== Example 3: $match with date range ===");
-print("SQL equivalent: SELECT * FROM orders WHERE orderDate >= '2024-02-01' AND orderDate < '2024-04-01'\n");
+print("\n=== 예제 3: 날짜 범위를 사용한 $match ===");
+print("SQL 동일: SELECT * FROM orders WHERE orderDate >= '2024-02-01' AND orderDate < '2024-04-01'\n");
 
 db.orders.aggregate([
     {
@@ -152,43 +152,43 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: Basic $project - Field inclusion
+// 예제 4: 기본 $project - 필드 포함
 // ============================================================
 
-print("\n=== Example 4: Basic $project (inclusion) ===");
-print("SQL equivalent: SELECT orderNumber, totalAmount FROM orders\n");
+print("\n=== 예제 4: 기본 $project (포함) ===");
+print("SQL 동일: SELECT orderNumber, totalAmount FROM orders\n");
 
 db.orders.aggregate([
     {
         $project: {
             orderNumber: 1,
             totalAmount: 1,
-            _id: 0  // Exclude _id
+            _id: 0  // _id 제외
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: $project - Field exclusion
+// 예제 5: $project - 필드 제외
 // ============================================================
 
-print("\n=== Example 5: $project (exclusion) ===");
-print("Exclude specific fields (items is excluded)\n");
+print("\n=== 예제 5: $project (제외) ===");
+print("특정 필드 제외 (items가 제외됨)\n");
 
 db.orders.aggregate([
     {
         $project: {
-            items: 0  // Exclude items array
+            items: 0  // items 배열 제외
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: $project with computed fields
+// 예제 6: 계산 필드를 사용한 $project
 // ============================================================
 
-print("\n=== Example 6: $project with computed fields ===");
-print("SQL equivalent: SELECT orderNumber, totalAmount, shippingFee, (totalAmount + shippingFee) AS finalAmount\n");
+print("\n=== 예제 6: 계산 필드를 사용한 $project ===");
+print("SQL 동일: SELECT orderNumber, totalAmount, shippingFee, (totalAmount + shippingFee) AS finalAmount\n");
 
 db.orders.aggregate([
     {
@@ -202,29 +202,29 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: $project with nested field extraction
+// 예제 7: 중첩 필드 추출을 사용한 $project
 // ============================================================
 
-print("\n=== Example 7: $project with nested field extraction ===");
-print("Extract nested fields from embedded documents\n");
+print("\n=== 예제 7: 중첩 필드 추출을 사용한 $project ===");
+print("임베디드 문서에서 중첩 필드 추출\n");
 
 db.orders.aggregate([
     {
         $project: {
             orderNumber: 1,
             totalAmount: 1,
-            firstProductId: { $arrayElemAt: ["$items.productId", 0] },  // Get first element
+            firstProductId: { $arrayElemAt: ["$items.productId", 0] },  // 첫 번째 요소 가져오기
             firstProductName: { $arrayElemAt: ["$items.productName", 0] }
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: String manipulation in $project
+// 예제 8: $project에서 문자열 조작
 // ============================================================
 
-print("\n=== Example 8: String manipulation ===");
-print("Transform string fields\n");
+print("\n=== 예제 8: 문자열 조작 ===");
+print("문자열 필드 변환\n");
 
 db.customers.aggregate([
     {
@@ -239,11 +239,11 @@ db.customers.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Date field extraction
+// 예제 9: 날짜 필드 추출
 // ============================================================
 
-print("\n=== Example 9: Date field extraction ===");
-print("Extract year, month, day from date fields\n");
+print("\n=== 예제 9: 날짜 필드 추출 ===");
+print("날짜 필드에서 년, 월, 일 추출\n");
 
 db.orders.aggregate([
     {
@@ -253,22 +253,22 @@ db.orders.aggregate([
             year: { $year: "$orderDate" },
             month: { $month: "$orderDate" },
             day: { $dayOfMonth: "$orderDate" },
-            dayOfWeek: { $dayOfWeek: "$orderDate" }  // 1 = Sunday, 7 = Saturday
+            dayOfWeek: { $dayOfWeek: "$orderDate" }  // 1 = 일요일, 7 = 토요일
         }
     }
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: $match + $project pipeline
+// 예제 10: $match + $project 파이프라인
 // ============================================================
 
-print("\n=== Example 10: $match + $project pipeline ===");
-print("SQL equivalent: SELECT orderNumber, totalAmount FROM orders WHERE status = 'completed'\n");
+print("\n=== 예제 10: $match + $project 파이프라인 ===");
+print("SQL 동일: SELECT orderNumber, totalAmount FROM orders WHERE status = 'completed'\n");
 
 db.orders.aggregate([
-    // Stage 1: Filter
+    // 단계 1: 필터링
     { $match: { status: "completed" } },
-    // Stage 2: Select fields and compute
+    // 단계 2: 필드 선택 및 계산
     {
         $project: {
             _id: 0,
@@ -281,11 +281,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Complex filtering with $match
+// 예제 11: $match를 사용한 복잡한 필터링
 // ============================================================
 
-print("\n=== Example 11: Complex filtering ===");
-print("SQL equivalent: SELECT * FROM orders WHERE status IN ('completed', 'pending') AND totalAmount > 200000\n");
+print("\n=== 예제 11: 복잡한 필터링 ===");
+print("SQL 동일: SELECT * FROM orders WHERE status IN ('completed', 'pending') AND totalAmount > 200000\n");
 
 db.orders.aggregate([
     {
@@ -305,11 +305,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 12: Mathematical operations
+// 예제 12: 수학 연산
 // ============================================================
 
-print("\n=== Example 12: Mathematical operations ===");
-print("Calculate discount and final price\n");
+print("\n=== 예제 12: 수학 연산 ===");
+print("할인 및 최종 가격 계산\n");
 
 db.products.aggregate([
     {
@@ -324,12 +324,12 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Find all active customers from Seoul, showing only name and email (exclude _id)");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 서울에 거주하는 모든 활성 고객을 찾아 이름과 이메일만 표시하기 (_id 제외)");
+print("해답:\n");
 
 db.customers.aggregate([
     {
@@ -347,4 +347,4 @@ db.customers.aggregate([
     }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

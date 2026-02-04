@@ -11,11 +11,11 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDateTime;
 
 /**
- * Customer document entity
+ * 고객(Customer) 문서 엔티티
  *
- * Demonstrates:
- * - Basic document structure
- * - Embedded object (Address)
+ * 이 예제에서 배우는 것:
+ * - 기본 문서 구조
+ * - 내장된 객체 (Address)
  */
 @Document(collection = "customers")
 @Data

@@ -21,13 +21,13 @@ import java.util.List;
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
 
 /**
- * Report service
+ * 리포트 서비스
  *
- * Demonstrates:
- * - MongoDB Aggregation Pipeline with Spring Data
- * - Complex aggregation operations ($group, $unwind, $match, $project, $sort)
- * - Data analysis and reporting patterns
- * - Working with aggregation results
+ * 학습 내용:
+ * - Spring Data를 사용한 MongoDB Aggregation Pipeline
+ * - 복잡한 집계 연산 ($group, $unwind, $match, $project, $sort)
+ * - 데이터 분석 및 리포팅 패턴
+ * - 집계 결과 작업
  */
 @Service
 @RequiredArgsConstructor
@@ -36,15 +36,15 @@ public class ReportService {
     private final MongoTemplate mongoTemplate;
 
     /**
-     * Get monthly sales report
+     * 월별 매출 리포트 조회
      *
-     * Aggregation pipeline:
-     * 1. $match - Filter out cancelled orders
-     * 2. $project - Extract year and month from date
-     * 3. $group - Group by year and month
-     * 4. $sort - Sort by year and month descending
+     * 집계 파이프라인:
+     * 1. $match - 취소된 주문 필터링
+     * 2. $project - 날짜에서 연도와 월 추출
+     * 3. $group - 연도와 월별로 그룹화
+     * 4. $sort - 연도와 월 기준 내림차순 정렬
      *
-     * Returns sales summary grouped by month
+     * 월별로 그룹화된 매출 요약 반환
      */
     public List<MonthlySalesReport> getMonthlySalesReport() {
         MatchOperation matchOperation = match(
@@ -86,9 +86,9 @@ public class ReportService {
     }
 
     /**
-     * Get monthly sales report for specific date range
+     * 특정 날짜 범위의 월별 매출 리포트 조회
      *
-     * Demonstrates parameterized aggregation with date filtering
+     * 날짜 필터링이 포함된 파라미터화된 집계 예제
      */
     public List<MonthlySalesReport> getMonthlySalesReport(LocalDateTime startDate,
                                                           LocalDateTime endDate) {
@@ -132,17 +132,17 @@ public class ReportService {
     }
 
     /**
-     * Get top selling products
+     * 베스트셀러 상품 조회
      *
-     * Aggregation pipeline:
-     * 1. $match - Filter active orders
-     * 2. $unwind - Deconstruct order items array
-     * 3. $group - Group by product
-     * 4. $project - Format output
-     * 5. $sort - Sort by total quantity
-     * 6. $limit - Get top N products
+     * 집계 파이프라인:
+     * 1. $match - 활성 주문 필터링
+     * 2. $unwind - 주문 항목 배열 분해
+     * 3. $group - 상품별 그룹화
+     * 4. $project - 출력 형식 지정
+     * 5. $sort - 총 판매량 기준 정렬
+     * 6. $limit - 상위 N개 상품 조회
      *
-     * Demonstrates working with embedded document arrays
+     * 임베디드 문서 배열 작업 예제
      */
     public List<TopSellingProduct> getTopSellingProducts(int limit) {
         MatchOperation matchOperation = match(
@@ -182,15 +182,15 @@ public class ReportService {
     }
 
     /**
-     * Get customer segmentation by purchase amount
+     * 구매 금액별 고객 세그먼테이션 조회
      *
-     * Aggregation pipeline:
-     * 1. $match - Filter active orders
-     * 2. $group - Group by customer
-     * 3. $project - Calculate metrics and assign segment
-     * 4. $sort - Sort by total spent
+     * 집계 파이프라인:
+     * 1. $match - 활성 주문 필터링
+     * 2. $group - 고객별 그룹화
+     * 3. $project - 지표 계산 및 세그먼트 할당
+     * 4. $sort - 총 소비액 기준 정렬
      *
-     * Segments customers into VIP, Regular, and New categories
+     * 고객을 VIP, Regular, New 카테고리로 세그먼트화
      */
     public List<CustomerSegmentation> getCustomerSegmentation() {
         MatchOperation matchOperation = match(
@@ -232,10 +232,10 @@ public class ReportService {
     }
 
     /**
-     * Get order status summary
+     * 주문 상태별 요약 조회
      *
-     * Simple aggregation to count orders by status
-     * Useful for dashboard overview
+     * 상태별 주문 수를 집계하는 간단한 집계
+     * 대시보드 개요에 유용함
      */
     public List<OrderStatusSummary> getOrderStatusSummary() {
         GroupOperation groupOperation = group("status")
@@ -264,9 +264,9 @@ public class ReportService {
     }
 
     /**
-     * Get daily sales trend for last N days
+     * 최근 N일간 일별 매출 추이 조회
      *
-     * Demonstrates date-based aggregation for trend analysis
+     * 트렌드 분석을 위한 날짜 기반 집계 예제
      */
     public List<DailySalesTrend> getDailySalesTrend(int days) {
         LocalDateTime startDate = LocalDateTime.now().minusDays(days);
@@ -312,7 +312,7 @@ public class ReportService {
     }
 
     /**
-     * Result DTOs for aggregation queries
+     * 집계 쿼리 결과를 위한 DTO 클래스
      */
 
     public static class MonthlySalesReport {

@@ -1,23 +1,23 @@
 /**
  * Chapter 05: Indexes - Query Plan Analysis with explain()
  *
- * Learning objectives:
- * - Understand explain() modes: queryPlanner, executionStats, allPlansExecution
- * - Analyze execution stages: COLLSCAN, IXSCAN, FETCH, SORT
- * - Interpret key metrics: nReturned, totalDocsExamined, executionTimeMillis
- * - Identify performance bottlenecks
- * - Optimize queries based on explain() output
+ * 학습 목표:
+ * - explain() 모드 이해: queryPlanner, executionStats, allPlansExecution
+ * - 실행 단계 분석: COLLSCAN, IXSCAN, FETCH, SORT
+ * - 주요 메트릭 해석: nReturned, totalDocsExamined, executionTimeMillis
+ * - 성능 병목 지점 식별
+ * - explain() 출력을 기반으로 쿼리 최적화
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. Prepare Test Data ===");
+print("\n=== 1. 테스트 데이터 준비 ===");
 
-// Drop and recreate collection
+// 컬렉션 삭제 및 재생성
 db.orders.drop();
 
-print("Inserting 50,000 orders...");
+print("50,000개의 주문 삽입 중...");
 
 const orders = [];
 const statuses = ["pending", "processing", "completed", "cancelled"];
@@ -45,65 +45,65 @@ if (orders.length > 0) {
   db.orders.insertMany(orders);
 }
 
-print("Insert completed!");
-print(`Total orders: ${db.orders.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 주문 수: ${db.orders.countDocuments()}`);
 
 
-print("\n=== 2. explain() Modes ===");
+print("\n=== 2. explain() 모드 ===");
 
-print("\nThree modes of explain():");
-print("1. queryPlanner       - Shows query plan (default)");
-print("2. executionStats     - Shows plan + execution statistics");
-print("3. allPlansExecution  - Shows all candidate plans + stats");
+print("\nexplain()의 세 가지 모드:");
+print("1. queryPlanner       - 쿼리 계획 표시 (기본값)");
+print("2. executionStats     - 계획 + 실행 통계 표시");
+print("3. allPlansExecution  - 모든 후보 계획 + 통계 표시");
 print("");
-print("Most commonly used: executionStats");
+print("가장 일반적으로 사용: executionStats");
 
 
-print("\n=== 3. COLLSCAN - Collection Scan (Bad) ===");
+print("\n=== 3. COLLSCAN - 컬렉션 스캔 (나쁨) ===");
 
-print("\nQuery WITHOUT index:");
+print("\n인덱스 없이 쿼리:");
 const collscanQuery = db.orders.find({ status: "completed" });
 const collscanExplain = collscanQuery.explain("executionStats");
 
-print("\nKey Information:");
+print("\n주요 정보:");
 print("─────────────────────────────────────────────────");
-print(`Stage:               ${collscanExplain.executionStats.executionStages.stage}`);
-print(`Execution Time:      ${collscanExplain.executionStats.executionTimeMillis}ms`);
-print(`Total Docs Examined: ${collscanExplain.executionStats.totalDocsExamined}`);
-print(`Docs Returned:       ${collscanExplain.executionStats.nReturned}`);
+print(`단계:               ${collscanExplain.executionStats.executionStages.stage}`);
+print(`실행 시간:          ${collscanExplain.executionStats.executionTimeMillis}ms`);
+print(`검사한 전체 문서:   ${collscanExplain.executionStats.totalDocsExamined}`);
+print(`반환된 문서:        ${collscanExplain.executionStats.nReturned}`);
 print("");
 
 const efficiency = (collscanExplain.executionStats.nReturned / collscanExplain.executionStats.totalDocsExamined * 100).toFixed(2);
-print(`Query Efficiency:    ${efficiency}%`);
+print(`쿼리 효율성:        ${efficiency}%`);
 print(`(nReturned / totalDocsExamined * 100)`);
 print("");
-print("⚠️  COLLSCAN = Full table scan (BAD for large collections)");
+print("⚠️  COLLSCAN = 전체 테이블 스캔 (대규모 컬렉션에 나쁨)");
 
 
-print("\n=== 4. IXSCAN - Index Scan (Good) ===");
+print("\n=== 4. IXSCAN - 인덱스 스캔 (좋음) ===");
 
-// Create index
+// 인덱스 생성
 db.orders.createIndex({ status: 1 }, { name: "status_idx" });
 
-print("\nQuery WITH index:");
+print("\n인덱스와 함께 쿼리:");
 const ixscanQuery = db.orders.find({ status: "completed" });
 const ixscanExplain = ixscanQuery.explain("executionStats");
 
-print("\nKey Information:");
+print("\n주요 정보:");
 print("─────────────────────────────────────────────────");
-print(`Stage:               ${ixscanExplain.executionStats.executionStages.stage}`);
-print(`Input Stage:         ${ixscanExplain.executionStats.executionStages.inputStage.stage}`);
-print(`Index Used:          ${ixscanExplain.executionStats.executionStages.inputStage.indexName}`);
-print(`Execution Time:      ${ixscanExplain.executionStats.executionTimeMillis}ms`);
-print(`Index Keys Examined: ${ixscanExplain.executionStats.totalKeysExamined}`);
-print(`Total Docs Examined: ${ixscanExplain.executionStats.totalDocsExamined}`);
-print(`Docs Returned:       ${ixscanExplain.executionStats.nReturned}`);
+print(`단계:               ${ixscanExplain.executionStats.executionStages.stage}`);
+print(`입력 단계:          ${ixscanExplain.executionStats.executionStages.inputStage.stage}`);
+print(`사용된 인덱스:      ${ixscanExplain.executionStats.executionStages.inputStage.indexName}`);
+print(`실행 시간:          ${ixscanExplain.executionStats.executionTimeMillis}ms`);
+print(`검사한 인덱스 키:   ${ixscanExplain.executionStats.totalKeysExamined}`);
+print(`검사한 전체 문서:   ${ixscanExplain.executionStats.totalDocsExamined}`);
+print(`반환된 문서:        ${ixscanExplain.executionStats.nReturned}`);
 print("");
-print("✓ IXSCAN = Index scan (GOOD)");
-print("✓ FETCH = Fetching documents after index lookup");
+print("✓ IXSCAN = 인덱스 스캔 (좋음)");
+print("✓ FETCH = 인덱스 조회 후 문서 가져오기");
 
 
-print("\n=== 5. Performance Comparison ===");
+print("\n=== 5. 성능 비교 ===");
 
 const timeBefore = collscanExplain.executionStats.executionTimeMillis;
 const timeAfter = ixscanExplain.executionStats.executionTimeMillis;
@@ -112,21 +112,21 @@ const docsExaminedAfter = ixscanExplain.executionStats.totalDocsExamined;
 
 print("\nCOLLSCAN vs IXSCAN:");
 print("─────────────────────────────────────────────────");
-print(`Execution Time:      ${timeBefore}ms → ${timeAfter}ms`);
-print(`Documents Examined:  ${docsExaminedBefore} → ${docsExaminedAfter}`);
+print(`실행 시간:          ${timeBefore}ms → ${timeAfter}ms`);
+print(`검사한 문서:        ${docsExaminedBefore} → ${docsExaminedAfter}`);
 if (timeBefore > 0) {
-  print(`Speed Improvement:   ${((timeBefore - timeAfter) / timeBefore * 100).toFixed(2)}%`);
+  print(`속도 개선:          ${((timeBefore - timeAfter) / timeBefore * 100).toFixed(2)}%`);
 }
-print(`Doc Scan Reduction:  ${((docsExaminedBefore - docsExaminedAfter) / docsExaminedBefore * 100).toFixed(2)}%`);
+print(`문서 스캔 감소:     ${((docsExaminedBefore - docsExaminedAfter) / docsExaminedBefore * 100).toFixed(2)}%`);
 
 
-print("\n=== 6. SORT Stage (In-Memory Sort - Bad) ===");
+print("\n=== 6. SORT 단계 (인메모리 정렬 - 나쁨) ===");
 
-print("\nQuery with sort (no index on sort field):");
+print("\n정렬 필드에 인덱스가 없는 정렬 쿼리:");
 const sortQuery = db.orders.find({ status: "completed" }).sort({ totalAmount: -1 });
 const sortExplain = sortQuery.explain("executionStats");
 
-print("\nExecution Stages:");
+print("\n실행 단계:");
 let currentStage = sortExplain.executionStats.executionStages;
 let depth = 0;
 while (currentStage) {
@@ -134,7 +134,7 @@ while (currentStage) {
   print(`${indent}${currentStage.stage}`);
 
   if (currentStage.stage === "SORT") {
-    print(`${indent}  ⚠️  In-memory sort (slow for large result sets)`);
+    print(`${indent}  ⚠️  인메모리 정렬 (대규모 결과 세트에 느림)`);
   }
 
   currentStage = currentStage.inputStage;
@@ -142,16 +142,16 @@ while (currentStage) {
 }
 
 
-print("\n=== 7. Eliminate SORT with Compound Index ===");
+print("\n=== 7. 복합 인덱스로 SORT 제거 ===");
 
-// Create compound index that supports both filter and sort
+// 필터와 정렬을 모두 지원하는 복합 인덱스 생성
 db.orders.createIndex({ status: 1, totalAmount: -1 }, { name: "status_amount_idx" });
 
-print("\nQuery with compound index:");
+print("\n복합 인덱스와 함께 쿼리:");
 const optimizedSortQuery = db.orders.find({ status: "completed" }).sort({ totalAmount: -1 });
 const optimizedSortExplain = optimizedSortQuery.explain("executionStats");
 
-print("\nExecution Stages:");
+print("\n실행 단계:");
 currentStage = optimizedSortExplain.executionStats.executionStages;
 depth = 0;
 while (currentStage) {
@@ -159,116 +159,116 @@ while (currentStage) {
   print(`${indent}${currentStage.stage}`);
 
   if (currentStage.stage === "IXSCAN") {
-    print(`${indent}  Index: ${currentStage.indexName}`);
+    print(`${indent}  인덱스: ${currentStage.indexName}`);
   }
 
   currentStage = currentStage.inputStage;
   depth++;
 }
 
-print("\n✓ SORT stage eliminated (results already sorted by index)");
+print("\n✓ SORT 단계 제거됨 (결과가 이미 인덱스로 정렬됨)");
 
 
-print("\n=== 8. Key Metrics Analysis ===");
+print("\n=== 8. 주요 메트릭 분석 ===");
 
-print("\nImportant explain() metrics:");
+print("\n중요한 explain() 메트릭:");
 print("─────────────────────────────────────────────────");
 print("");
 print("1. executionTimeMillis");
-print("   Total query execution time");
-print(`   Example: ${ixscanExplain.executionStats.executionTimeMillis}ms`);
+print("   전체 쿼리 실행 시간");
+print(`   예제: ${ixscanExplain.executionStats.executionTimeMillis}ms`);
 print("");
 print("2. nReturned");
-print("   Number of documents returned to client");
-print(`   Example: ${ixscanExplain.executionStats.nReturned}`);
+print("   클라이언트에 반환된 문서 수");
+print(`   예제: ${ixscanExplain.executionStats.nReturned}`);
 print("");
 print("3. totalDocsExamined");
-print("   Number of documents scanned");
-print(`   Example: ${ixscanExplain.executionStats.totalDocsExamined}`);
-print("   Ideal: nReturned ≈ totalDocsExamined");
+print("   스캔한 문서 수");
+print(`   예제: ${ixscanExplain.executionStats.totalDocsExamined}`);
+print("   이상적: nReturned ≈ totalDocsExamined");
 print("");
 print("4. totalKeysExamined");
-print("   Number of index keys scanned");
-print(`   Example: ${ixscanExplain.executionStats.totalKeysExamined}`);
+print("   스캔한 인덱스 키 수");
+print(`   예제: ${ixscanExplain.executionStats.totalKeysExamined}`);
 print("");
 print("5. stage");
-print("   Execution stage type");
-print("   COLLSCAN (bad), IXSCAN (good), FETCH, SORT, etc.");
+print("   실행 단계 타입");
+print("   COLLSCAN (나쁨), IXSCAN (좋음), FETCH, SORT 등");
 
 
-print("\n=== 9. Query Efficiency Score ===");
+print("\n=== 9. 쿼리 효율성 점수 ===");
 
 function analyzeQueryEfficiency(explain) {
   const stats = explain.executionStats;
   const returned = stats.nReturned;
   const examined = stats.totalDocsExamined;
 
-  print("\nQuery Efficiency Analysis:");
+  print("\n쿼리 효율성 분석:");
   print("─────────────────────────────────────────────────");
-  print(`Documents Returned:  ${returned}`);
-  print(`Documents Examined:  ${examined}`);
+  print(`반환된 문서:        ${returned}`);
+  print(`검사한 문서:        ${examined}`);
 
   if (examined === 0) {
-    print("Efficiency:          N/A (covered query or no docs)");
+    print("효율성:             N/A (커버드 쿼리 또는 문서 없음)");
     return;
   }
 
   const efficiency = (returned / examined * 100);
-  print(`Efficiency:          ${efficiency.toFixed(2)}%`);
+  print(`효율성:             ${efficiency.toFixed(2)}%`);
   print("");
 
   if (efficiency >= 90) {
-    print("✓ Excellent (>= 90%)");
+    print("✓ 우수함 (>= 90%)");
   } else if (efficiency >= 50) {
-    print("⚠️  Good (50-89%) - Could be improved");
+    print("⚠️  좋음 (50-89%) - 개선 가능");
   } else if (efficiency >= 10) {
-    print("⚠️  Fair (10-49%) - Needs optimization");
+    print("⚠️  보통 (10-49%) - 최적화 필요");
   } else {
-    print("❌ Poor (< 10%) - Requires immediate attention");
+    print("❌ 나쁨 (< 10%) - 즉시 주의 필요");
   }
 }
 
-// Analyze COLLSCAN query
-print("\nCOLLSCAN Query:");
+// COLLSCAN 쿼리 분석
+print("\nCOLLSCAN 쿼리:");
 analyzeQueryEfficiency(collscanExplain);
 
-// Analyze IXSCAN query
-print("\n\nIXSCAN Query:");
+// IXSCAN 쿼리 분석
+print("\n\nIXSCAN 쿼리:");
 analyzeQueryEfficiency(ixscanExplain);
 
 
-print("\n=== 10. Covered Query (Best Performance) ===");
+print("\n=== 10. 커버드 쿼리 (최고 성능) ===");
 
-print("\nCovered Query: Query satisfied entirely by index");
-print("(no document fetch needed)");
+print("\n커버드 쿼리: 인덱스만으로 완전히 만족되는 쿼리");
+print("(문서 가져오기 필요 없음)");
 
-// Create index with all needed fields
+// 필요한 모든 필드가 포함된 인덱스 생성
 db.orders.createIndex({ status: 1, orderNumber: 1, orderDate: 1 }, { name: "covered_idx" });
 
-// Query with projection matching index
+// 인덱스와 일치하는 프로젝션으로 쿼리
 const coveredQuery = db.orders.find(
   { status: "completed" },
-  { _id: 0, status: 1, orderNumber: 1, orderDate: 1 }  // Must exclude _id
+  { _id: 0, status: 1, orderNumber: 1, orderDate: 1 }  // _id 제외 필수
 );
 
 const coveredExplain = coveredQuery.explain("executionStats");
 
-print("\nCovered query execution:");
-print(`Total Docs Examined: ${coveredExplain.executionStats.totalDocsExamined}`);
-print(`Index Keys Examined: ${coveredExplain.executionStats.totalKeysExamined}`);
+print("\n커버드 쿼리 실행:");
+print(`검사한 전체 문서:   ${coveredExplain.executionStats.totalDocsExamined}`);
+print(`검사한 인덱스 키:   ${coveredExplain.executionStats.totalKeysExamined}`);
 
 if (coveredExplain.executionStats.totalDocsExamined === 0) {
-  print("\n✓ This is a COVERED QUERY!");
-  print("✓ No documents fetched (totalDocsExamined = 0)");
-  print("✓ Fastest possible query");
+  print("\n✓ 이것은 커버드 쿼리입니다!");
+  print("✓ 문서를 가져오지 않음 (totalDocsExamined = 0)");
+  print("✓ 가능한 가장 빠른 쿼리");
 }
 
 
-print("\n=== 11. Multiple Query Plans ===");
+print("\n=== 11. 다중 쿼리 계획 ===");
 
-print("\nWhen multiple indexes available, MongoDB evaluates plans:");
+print("\n여러 인덱스가 사용 가능할 때 MongoDB는 계획을 평가합니다:");
 
-// Create multiple indexes
+// 여러 인덱스 생성
 db.orders.createIndex({ customerId: 1 }, { name: "customer_idx" });
 db.orders.createIndex({ orderDate: 1 }, { name: "date_idx" });
 
@@ -279,47 +279,47 @@ const multiIndexQuery = db.orders.find({
 
 const multiIndexExplain = multiIndexQuery.explain("allPlansExecution");
 
-print("\nWinning Plan:");
-print(`  Index: ${multiIndexExplain.executionStats.executionStages.inputStage.indexName}`);
-print(`  Time: ${multiIndexExplain.executionStats.executionTimeMillis}ms`);
+print("\n우승 계획:");
+print(`  인덱스: ${multiIndexExplain.executionStats.executionStages.inputStage.indexName}`);
+print(`  시간: ${multiIndexExplain.executionStats.executionTimeMillis}ms`);
 
-print("\nRejected Plans:");
+print("\n거부된 계획:");
 if (multiIndexExplain.executionStats.allPlansExecution && multiIndexExplain.executionStats.allPlansExecution.length > 1) {
   multiIndexExplain.executionStats.allPlansExecution.slice(1).forEach((plan, idx) => {
-    print(`  Plan ${idx + 1}: (rejected)`);
+    print(`  계획 ${idx + 1}: (거부됨)`);
   });
 }
 
 
-print("\n=== 12. Identify Performance Problems ===");
+print("\n=== 12. 성능 문제 식별 ===");
 
-print("\nCommon Performance Issues:");
+print("\n일반적인 성능 문제:");
 print("");
-print("1. COLLSCAN on large collections");
-print("   Solution: Create appropriate index");
+print("1. 대규모 컬렉션에서 COLLSCAN");
+print("   해결책: 적절한 인덱스 생성");
 print("");
-print("2. SORT stage (in-memory sort)");
-print("   Solution: Include sort field in index");
+print("2. SORT 단계 (인메모리 정렬)");
+print("   해결책: 인덱스에 정렬 필드 포함");
 print("");
 print("3. totalDocsExamined >> nReturned");
-print("   Solution: Improve index selectivity");
+print("   해결책: 인덱스 선택도 개선");
 print("");
-print("4. Multiple IXSCAN stages");
-print("   Solution: Create compound index");
+print("4. 다중 IXSCAN 단계");
+print("   해결책: 복합 인덱스 생성");
 print("");
-print("5. Long executionTimeMillis");
-print("   Solution: Analyze stages and add indexes");
+print("5. 긴 executionTimeMillis");
+print("   해결책: 단계 분석 및 인덱스 추가");
 
 
-print("\n=== 13. Real-World Query Optimization ===");
+print("\n=== 13. 실제 쿼리 최적화 ===");
 
-print("\nOriginal Query:");
+print("\n원본 쿼리:");
 print("db.orders.find({");
 print("  status: 'completed',");
 print("  totalAmount: { $gte: 100000 }");
 print("}).sort({ orderDate: -1 }).limit(10)");
 
-// Query without optimal index
+// 최적 인덱스 없이 쿼리
 const slowQuery = db.orders.find({
   status: "completed",
   totalAmount: { $gte: 100000 }
@@ -327,19 +327,19 @@ const slowQuery = db.orders.find({
 
 const slowExplain = slowQuery.explain("executionStats");
 
-print("\n📊 Before Optimization:");
-print(`  Execution Time: ${slowExplain.executionStats.executionTimeMillis}ms`);
-print(`  Docs Examined:  ${slowExplain.executionStats.totalDocsExamined}`);
-print(`  Docs Returned:  ${slowExplain.executionStats.nReturned}`);
+print("\n📊 최적화 전:");
+print(`  실행 시간: ${slowExplain.executionStats.executionTimeMillis}ms`);
+print(`  검사한 문서: ${slowExplain.executionStats.totalDocsExamined}`);
+print(`  반환된 문서: ${slowExplain.executionStats.nReturned}`);
 
-// Create optimal index (ESR rule: Equality → Sort → Range)
+// 최적 인덱스 생성 (ESR 규칙: Equality → Sort → Range)
 db.orders.createIndex({
   status: 1,        // E
   orderDate: -1,    // S
   totalAmount: 1    // R
 }, { name: "optimal_idx" });
 
-// Query with optimal index
+// 최적 인덱스와 함께 쿼리
 const fastQuery = db.orders.find({
   status: "completed",
   totalAmount: { $gte: 100000 }
@@ -347,57 +347,57 @@ const fastQuery = db.orders.find({
 
 const fastExplain = fastQuery.explain("executionStats");
 
-print("\n📊 After Optimization:");
-print(`  Execution Time: ${fastExplain.executionStats.executionTimeMillis}ms`);
-print(`  Docs Examined:  ${fastExplain.executionStats.totalDocsExamined}`);
-print(`  Docs Returned:  ${fastExplain.executionStats.nReturned}`);
+print("\n📊 최적화 후:");
+print(`  실행 시간: ${fastExplain.executionStats.executionTimeMillis}ms`);
+print(`  검사한 문서: ${fastExplain.executionStats.totalDocsExamined}`);
+print(`  반환된 문서: ${fastExplain.executionStats.nReturned}`);
 print("");
 if (slowExplain.executionStats.executionTimeMillis > 0) {
   const improvement = ((slowExplain.executionStats.executionTimeMillis - fastExplain.executionStats.executionTimeMillis) /
     slowExplain.executionStats.executionTimeMillis * 100);
-  print(`  ✓ ${improvement.toFixed(2)}% faster`);
+  print(`  ✓ ${improvement.toFixed(2)}% 더 빠름`);
 }
 
 
-print("\n=== 14. explain() Best Practices ===");
+print("\n=== 14. explain() 모범 사례 ===");
 
-print("\n1. Always use executionStats mode for meaningful analysis");
-print("2. Check executionTimeMillis for overall performance");
-print("3. Verify nReturned ≈ totalDocsExamined (high efficiency)");
-print("4. Look for COLLSCAN and eliminate with indexes");
-print("5. Look for SORT and eliminate with compound indexes");
-print("6. Aim for covered queries when possible");
-print("7. Test queries with production-like data volume");
-print("8. Use hint() to force specific index for testing");
+print("\n1. 의미 있는 분석을 위해 항상 executionStats 모드 사용");
+print("2. 전체 성능을 위해 executionTimeMillis 확인");
+print("3. nReturned ≈ totalDocsExamined 확인 (높은 효율성)");
+print("4. COLLSCAN을 찾아 인덱스로 제거");
+print("5. SORT를 찾아 복합 인덱스로 제거");
+print("6. 가능한 경우 커버드 쿼리 지향");
+print("7. 프로덕션과 유사한 데이터 양으로 쿼리 테스트");
+print("8. 테스트를 위해 특정 인덱스를 강제하려면 hint() 사용");
 
 
-print("\n=== 15. Execution Stage Quick Reference ===");
+print("\n=== 15. 실행 단계 빠른 참조 ===");
 
-print("\nStage          Meaning                    Performance");
+print("\n단계           의미                       성능");
 print("─────────────  ─────────────────────────  ───────────");
-print("COLLSCAN       Collection scan            ❌ Bad");
-print("IXSCAN         Index scan                 ✓ Good");
-print("FETCH          Fetch documents            ✓ Normal");
-print("SORT           In-memory sort             ⚠️  Avoid if possible");
-print("SORT_KEY_GEN   Sort key generation        ⚠️  Part of sort");
-print("LIMIT          Limit results              ✓ Good");
-print("SKIP           Skip documents             ⚠️  Can be slow");
-print("COUNT          Count documents            Varies");
-print("TEXT           Text search                ✓ Good with text index");
-print("GEO_NEAR       Geospatial query          ✓ Good with geo index");
+print("COLLSCAN       컬렉션 스캔                ❌ 나쁨");
+print("IXSCAN         인덱스 스캔                ✓ 좋음");
+print("FETCH          문서 가져오기              ✓ 정상");
+print("SORT           인메모리 정렬              ⚠️  가능하면 피하기");
+print("SORT_KEY_GEN   정렬 키 생성               ⚠️  정렬의 일부");
+print("LIMIT          결과 제한                  ✓ 좋음");
+print("SKIP           문서 건너뛰기              ⚠️  느릴 수 있음");
+print("COUNT          문서 카운트                다양함");
+print("TEXT           텍스트 검색                ✓ 텍스트 인덱스와 함께 좋음");
+print("GEO_NEAR       지리공간 쿼리              ✓ 지오 인덱스와 함께 좋음");
 
 
-print("\n=== Summary ===");
-print("1. Use explain('executionStats') for query analysis");
-print("2. Key metrics: executionTimeMillis, nReturned, totalDocsExamined");
-print("3. COLLSCAN = bad, IXSCAN = good");
-print("4. Eliminate SORT stage with compound indexes");
-print("5. Aim for nReturned ≈ totalDocsExamined");
-print("6. Covered queries (totalDocsExamined = 0) are fastest");
-print("7. Apply ESR rule for compound indexes");
-print("8. Monitor and optimize slow queries in production");
+print("\n=== 요약 ===");
+print("1. 쿼리 분석을 위해 explain('executionStats') 사용");
+print("2. 주요 메트릭: executionTimeMillis, nReturned, totalDocsExamined");
+print("3. COLLSCAN = 나쁨, IXSCAN = 좋음");
+print("4. 복합 인덱스로 SORT 단계 제거");
+print("5. nReturned ≈ totalDocsExamined 지향");
+print("6. 커버드 쿼리(totalDocsExamined = 0)가 가장 빠름");
+print("7. 복합 인덱스에 ESR 규칙 적용");
+print("8. 프로덕션에서 느린 쿼리 모니터링 및 최적화");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 실행:");
 print("  db.orders.drop();");

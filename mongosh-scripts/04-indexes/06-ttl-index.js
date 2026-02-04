@@ -1,48 +1,48 @@
 /**
  * Chapter 05: Indexes - TTL Index (Time To Live)
  *
- * Learning objectives:
- * - Create TTL indexes for automatic document expiration
- * - Understand TTL index behavior and timing
- * - Use cases: sessions, logs, temporary data
- * - Monitor and manage TTL index performance
+ * 학습 목표:
+ * - 자동 문서 만료를 위한 TTL 인덱스 생성
+ * - TTL 인덱스 동작 및 타이밍 이해
+ * - 사용 사례: 세션, 로그, 임시 데이터
+ * - TTL 인덱스 성능 모니터링 및 관리
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. What is TTL Index? ===");
+print("\n=== 1. TTL 인덱스란? ===");
 
-print("TTL (Time To Live) Index:");
-print("  - Automatically deletes documents after specified time");
-print("  - Background thread runs every 60 seconds");
-print("  - Works only on Date type fields");
-print("  - Cannot be compound index");
-print("  - Perfect for sessions, logs, cache data");
+print("TTL (Time To Live) 인덱스:");
+print("  - 지정된 시간 후 자동으로 문서 삭제");
+print("  - 백그라운드 스레드가 60초마다 실행됨");
+print("  - Date 타입 필드에만 작동");
+print("  - 복합 인덱스가 될 수 없음");
+print("  - 세션, 로그, 캐시 데이터에 완벽");
 
 
-print("\n=== 2. Create Session Collection with TTL Index ===");
+print("\n=== 2. TTL 인덱스로 세션 컬렉션 생성 ===");
 
-// Drop and recreate sessions collection
+// sessions 컬렉션 삭제 및 재생성
 db.sessions.drop();
 
-print("\nCreating TTL index on sessions collection...");
-print("  Field: createdAt");
-print("  TTL: 1800 seconds (30 minutes)");
+print("\nsessions 컬렉션에 TTL 인덱스 생성 중...");
+print("  필드: createdAt");
+print("  TTL: 1800초 (30분)");
 
-// Create TTL index
+// TTL 인덱스 생성
 db.sessions.createIndex(
   { createdAt: 1 },
   { expireAfterSeconds: 1800, name: "session_ttl" }
 );
 
-print("\nTTL index created!");
+print("\nTTL 인덱스 생성됨!");
 printjson(db.sessions.getIndexes().find(idx => idx.name === "session_ttl"));
 
 
-print("\n=== 3. Insert Test Sessions ===");
+print("\n=== 3. 테스트 세션 삽입 ===");
 
-print("\nInserting test sessions...");
+print("\n테스트 세션 삽입 중...");
 
 const now = new Date();
 const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
@@ -53,66 +53,66 @@ db.sessions.insertMany([
   {
     userId: "user1",
     token: "token_abc123",
-    createdAt: now,  // Will expire in 30 minutes
+    createdAt: now,  // 30분 후 만료됨
     lastActivity: now
   },
   {
     userId: "user2",
     token: "token_def456",
-    createdAt: twentyMinutesAgo,  // Will expire in 10 minutes
+    createdAt: twentyMinutesAgo,  // 10분 후 만료됨
     lastActivity: twentyMinutesAgo
   },
   {
     userId: "user3",
     token: "token_ghi789",
-    createdAt: oneHourAgo,  // Should be expired (if TTL thread ran)
+    createdAt: oneHourAgo,  // 만료되어야 함 (TTL 스레드가 실행된 경우)
     lastActivity: oneHourAgo
   },
   {
     userId: "user4",
     token: "token_jkl012",
-    createdAt: twoHoursAgo,  // Should be expired (if TTL thread ran)
+    createdAt: twoHoursAgo,  // 만료되어야 함 (TTL 스레드가 실행된 경우)
     lastActivity: twoHoursAgo
   }
 ]);
 
-print("Insert completed!");
-print(`Total sessions: ${db.sessions.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 세션 수: ${db.sessions.countDocuments()}`);
 
-// Show all sessions
-print("\nCurrent sessions:");
+// 모든 세션 표시
+print("\n현재 세션:");
 db.sessions.find().forEach(session => {
   const ageMinutes = Math.floor((now - session.createdAt) / 1000 / 60);
   const expiresIn = 30 - ageMinutes;
-  const status = expiresIn > 0 ? `expires in ${expiresIn}min` : "should be deleted";
-  print(`  - ${session.userId}: created ${ageMinutes} min ago (${status})`);
+  const status = expiresIn > 0 ? `${expiresIn}분 후 만료` : "삭제되어야 함";
+  print(`  - ${session.userId}: ${ageMinutes}분 전 생성 (${status})`);
 });
 
 
-print("\n=== 4. TTL Index Behavior ===");
+print("\n=== 4. TTL 인덱스 동작 ===");
 
-print("\nImportant notes about TTL deletion:");
-print("1. Background thread runs every 60 seconds");
-print("2. Deletion is NOT instant when TTL expires");
-print("3. May have up to 60-second delay after expiration");
-print("4. Documents with null or missing date field are NOT deleted");
-print("5. TTL index only works on Date type (not timestamp numbers)");
+print("\nTTL 삭제에 대한 중요 사항:");
+print("1. 백그라운드 스레드가 60초마다 실행됨");
+print("2. TTL 만료 시 즉시 삭제되지 않음");
+print("3. 만료 후 최대 60초의 지연이 있을 수 있음");
+print("4. null이거나 날짜 필드가 없는 문서는 삭제되지 않음");
+print("5. TTL 인덱스는 Date 타입에만 작동 (타임스탬프 숫자 아님)");
 
 
-print("\n=== 5. Use Case: Application Logs ===");
+print("\n=== 5. 사용 사례: 애플리케이션 로그 ===");
 
-// Drop and recreate logs collection
+// logs 컬렉션 삭제 및 재생성
 db.logs.drop();
 
-print("\nCreating logs collection with 7-day TTL...");
+print("\n7일 TTL로 로그 컬렉션 생성 중...");
 
-// Create TTL index for 7 days
+// 7일 TTL 인덱스 생성
 db.logs.createIndex(
   { timestamp: 1 },
-  { expireAfterSeconds: 7 * 24 * 60 * 60, name: "log_ttl" }  // 7 days
+  { expireAfterSeconds: 7 * 24 * 60 * 60, name: "log_ttl" }  // 7일
 );
 
-// Insert sample logs
+// 샘플 로그 삽입
 const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
 
@@ -131,27 +131,27 @@ db.logs.insertMany([
   {
     level: "WARN",
     message: "Slow query detected",
-    timestamp: sevenDaysAgo  // Should be expired
+    timestamp: sevenDaysAgo  // 만료되어야 함
   }
 ]);
 
-print(`Total logs: ${db.logs.countDocuments()}`);
+print(`전체 로그 수: ${db.logs.countDocuments()}`);
 
 
-print("\n=== 6. Use Case: Verification Codes ===");
+print("\n=== 6. 사용 사례: 인증 코드 ===");
 
-// Drop and recreate verificationCodes collection
+// verificationCodes 컬렉션 삭제 및 재생성
 db.verificationCodes.drop();
 
-print("\nCreating verification codes collection with 5-minute TTL...");
+print("\n5분 TTL로 인증 코드 컬렉션 생성 중...");
 
-// Create TTL index for 5 minutes
+// 5분 TTL 인덱스 생성
 db.verificationCodes.createIndex(
   { createdAt: 1 },
-  { expireAfterSeconds: 300, name: "code_ttl" }  // 5 minutes
+  { expireAfterSeconds: 300, name: "code_ttl" }  // 5분
 );
 
-// Insert sample codes
+// 샘플 코드 삽입
 db.verificationCodes.insertMany([
   {
     email: "user1@test.com",
@@ -162,28 +162,28 @@ db.verificationCodes.insertMany([
   {
     email: "user2@test.com",
     code: "789012",
-    createdAt: new Date(now.getTime() - 6 * 60 * 1000),  // 6 minutes ago (should be expired)
+    createdAt: new Date(now.getTime() - 6 * 60 * 1000),  // 6분 전 (만료되어야 함)
     used: false
   }
 ]);
 
-print(`Total codes: ${db.verificationCodes.countDocuments()}`);
+print(`전체 코드 수: ${db.verificationCodes.countDocuments()}`);
 
 
-print("\n=== 7. Use Case: Shopping Cart ===");
+print("\n=== 7. 사용 사례: 장바구니 ===");
 
-// Drop and recreate carts collection
+// carts 컬렉션 삭제 및 재생성
 db.carts.drop();
 
-print("\nCreating shopping cart collection with 24-hour TTL...");
+print("\n24시간 TTL로 장바구니 컬렉션 생성 중...");
 
-// Create TTL index for 24 hours
+// 24시간 TTL 인덱스 생성
 db.carts.createIndex(
   { lastModified: 1 },
   { expireAfterSeconds: 24 * 60 * 60, name: "cart_ttl" }
 );
 
-// Insert sample carts
+// 샘플 장바구니 삽입
 db.carts.insertMany([
   {
     userId: "user1",
@@ -197,84 +197,84 @@ db.carts.insertMany([
     items: [
       { productId: "prod2", quantity: 1, price: 50000 }
     ],
-    lastModified: new Date(now.getTime() - 25 * 60 * 60 * 1000)  // 25 hours ago (should be expired)
+    lastModified: new Date(now.getTime() - 25 * 60 * 60 * 1000)  // 25시간 전 (만료되어야 함)
   }
 ]);
 
-print(`Total carts: ${db.carts.countDocuments()}`);
+print(`전체 장바구니 수: ${db.carts.countDocuments()}`);
 
 
-print("\n=== 8. Documents That Won't Expire ===");
+print("\n=== 8. 만료되지 않는 문서 ===");
 
-print("\nTesting documents with missing/null date field:");
+print("\n날짜 필드가 없거나 null인 문서 테스트:");
 
 db.sessions.insertMany([
   {
     userId: "user5",
     token: "token_no_date"
-    // Missing createdAt field - will NOT be deleted
+    // createdAt 필드 누락 - 삭제되지 않음
   },
   {
     userId: "user6",
     token: "token_null_date",
-    createdAt: null  // Null date - will NOT be deleted
+    createdAt: null  // null 날짜 - 삭제되지 않음
   }
 ]);
 
-print("\nDocuments without date or with null date will NOT be deleted by TTL");
-print("Always ensure the TTL field has a valid Date value");
+print("\n날짜가 없거나 null인 문서는 TTL에 의해 삭제되지 않음");
+print("TTL 필드에 항상 유효한 Date 값이 있는지 확인하세요");
 
 
-print("\n=== 9. Update TTL Duration ===");
+print("\n=== 9. TTL 기간 업데이트 ===");
 
-print("\nCurrent sessions TTL index:");
+print("\n현재 sessions TTL 인덱스:");
 const currentIndex = db.sessions.getIndexes().find(idx => idx.name === "session_ttl");
-print(`  expireAfterSeconds: ${currentIndex.expireAfterSeconds} (${currentIndex.expireAfterSeconds / 60} minutes)`);
+print(`  expireAfterSeconds: ${currentIndex.expireAfterSeconds} (${currentIndex.expireAfterSeconds / 60}분)`);
 
-print("\nChanging TTL to 3600 seconds (1 hour)...");
+print("\nTTL을 3600초(1시간)로 변경 중...");
 
-// Update TTL using collMod command
+// collMod 명령을 사용하여 TTL 업데이트
 db.runCommand({
   collMod: "sessions",
   index: {
     keyPattern: { createdAt: 1 },
-    expireAfterSeconds: 3600  // Change to 1 hour
+    expireAfterSeconds: 3600  // 1시간으로 변경
   }
 });
 
-print("\nTTL updated!");
+print("\nTTL 업데이트됨!");
 const updatedIndex = db.sessions.getIndexes().find(idx => idx.name === "session_ttl");
-print(`  expireAfterSeconds: ${updatedIndex.expireAfterSeconds} (${updatedIndex.expireAfterSeconds / 60} minutes)`);
+print(`  expireAfterSeconds: ${updatedIndex.expireAfterSeconds} (${updatedIndex.expireAfterSeconds / 60}분)`);
 
 
-print("\n=== 10. Monitor TTL Deletions ===");
+print("\n=== 10. TTL 삭제 모니터링 ===");
 
-print("\nMonitoring TTL operations:");
-print("Use serverStatus to check TTL pass and deletes");
+print("\nTTL 작업 모니터링:");
+print("serverStatus를 사용하여 TTL 패스 및 삭제 확인");
 
 const serverStatus = db.serverStatus();
 if (serverStatus.metrics && serverStatus.metrics.ttl) {
-  print(`  TTL Passes: ${serverStatus.metrics.ttl.passes}`);
-  print(`  TTL Deleted: ${serverStatus.metrics.ttl.deletedDocuments}`);
+  print(`  TTL 패스: ${serverStatus.metrics.ttl.passes}`);
+  print(`  TTL 삭제됨: ${serverStatus.metrics.ttl.deletedDocuments}`);
 } else {
-  print("  TTL metrics not available in this MongoDB version");
+  print("  이 MongoDB 버전에서는 TTL 메트릭을 사용할 수 없음");
 }
 
 
-print("\n=== 11. TTL with Time-based Expiration ===");
+print("\n=== 11. 시간 기반 만료가 있는 TTL ===");
 
-print("\nExample: Document expires at specific time (not duration-based)");
+print("\n예제: 특정 시간에 만료되는 문서 (기간 기반이 아님)");
 
-// Drop and recreate offers collection
+// offers 컬렉션 삭제 및 재생성
 db.offers.drop();
 
-// Create TTL index with 0 seconds (expires at the date specified in field)
+// 0초 TTL 인덱스 생성 (필드에 지정된 날짜에 만료)
 db.offers.createIndex(
   { expiresAt: 1 },
   { expireAfterSeconds: 0, name: "offer_expiry" }
 );
 
-// Insert offers with absolute expiration time
+// 절대 만료 시간으로 오퍼 삽입
 const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
@@ -282,98 +282,98 @@ db.offers.insertMany([
   {
     code: "SUMMER2024",
     discount: 20,
-    expiresAt: tomorrow  // Expires tomorrow
+    expiresAt: tomorrow  // 내일 만료
   },
   {
     code: "WINTER2023",
     discount: 15,
-    expiresAt: yesterday  // Should be expired
+    expiresAt: yesterday  // 만료되어야 함
   }
 ]);
 
-print("\nOffers created:");
+print("\n생성된 오퍼:");
 db.offers.find().forEach(offer => {
   const isExpired = offer.expiresAt < now;
-  print(`  - ${offer.code}: expires ${offer.expiresAt.toISOString()} (${isExpired ? "expired" : "active"})`);
+  print(`  - ${offer.code}: ${offer.expiresAt.toISOString()}에 만료 (${isExpired ? "만료됨" : "활성"})`);
 });
 
 
-print("\n=== 12. Performance Considerations ===");
+print("\n=== 12. 성능 고려사항 ===");
 
-print("\nTTL Index Performance:");
-print("1. Deletion runs in background (low impact)");
-print("2. Delete operations are not instant");
-print("3. Large deletions may cause temporary load");
-print("4. Monitor with db.serverStatus().metrics.ttl");
-print("5. Consider manual cleanup for immediate deletion");
-
-
-print("\n=== 13. Limitations ===");
-
-print("\nTTL Index Limitations:");
-print("✗ Cannot be compound index");
-print("✗ Only works on Date type fields");
-print("✗ Cannot use on capped collections");
-print("✗ Cannot use on _id field");
-print("✗ Deletion is not instant (up to 60 second delay)");
-print("✗ Only one TTL index per collection (but can create on different fields)");
+print("\nTTL 인덱스 성능:");
+print("1. 삭제는 백그라운드에서 실행됨 (낮은 영향)");
+print("2. 삭제 작업은 즉시 실행되지 않음");
+print("3. 대량 삭제는 일시적인 부하를 발생시킬 수 있음");
+print("4. db.serverStatus().metrics.ttl로 모니터링");
+print("5. 즉시 삭제가 필요한 경우 수동 정리 고려");
 
 
-print("\n=== 14. Best Practices ===");
+print("\n=== 13. 제한사항 ===");
 
-print("\n1. Use for temporary data (sessions, logs, cache)");
-print("2. Set reasonable TTL values (not too short)");
-print("3. Always use Date type (not numbers or strings)");
-print("4. Ensure date field is set on all documents");
-print("5. Monitor TTL metrics in production");
-print("6. Consider immediate cleanup for critical data");
-print("7. Document TTL behavior for team members");
+print("\nTTL 인덱스 제한사항:");
+print("✗ 복합 인덱스가 될 수 없음");
+print("✗ Date 타입 필드에만 작동");
+print("✗ 캡드 컬렉션에서 사용 불가");
+print("✗ _id 필드에서 사용 불가");
+print("✗ 삭제가 즉시 실행되지 않음 (최대 60초 지연)");
+print("✗ 컬렉션당 하나의 TTL 인덱스만 가능 (하지만 다른 필드에 생성 가능)");
 
 
-print("\n=== 15. Immediate Cleanup (Alternative) ===");
+print("\n=== 14. 모범 사례 ===");
 
-print("\nFor immediate deletion (not waiting for TTL thread):");
-print("Use manual delete query:");
+print("\n1. 임시 데이터에 사용 (세션, 로그, 캐시)");
+print("2. 합리적인 TTL 값 설정 (너무 짧지 않게)");
+print("3. 항상 Date 타입 사용 (숫자나 문자열 아님)");
+print("4. 모든 문서에 날짜 필드가 설정되어 있는지 확인");
+print("5. 프로덕션에서 TTL 메트릭 모니터링");
+print("6. 중요한 데이터의 경우 즉시 정리 고려");
+print("7. 팀 구성원을 위해 TTL 동작 문서화");
+
+
+print("\n=== 15. 즉시 정리 (대안) ===");
+
+print("\n즉시 삭제 (TTL 스레드를 기다리지 않음):");
+print("수동 삭제 쿼리 사용:");
 print("");
 print("db.sessions.deleteMany({");
 print("  createdAt: { $lt: new Date(Date.now() - 30 * 60 * 1000) }");
 print("});");
 print("");
-print("This bypasses TTL thread and deletes immediately");
+print("이것은 TTL 스레드를 우회하고 즉시 삭제합니다");
 
 
-print("\n=== 16. List All TTL Indexes ===");
+print("\n=== 16. 모든 TTL 인덱스 나열 ===");
 
-print("\nTTL indexes in current database:");
+print("\n현재 데이터베이스의 TTL 인덱스:");
 db.getCollectionNames().forEach(collName => {
   const ttlIndexes = db.getCollection(collName).getIndexes().filter(idx =>
     idx.hasOwnProperty("expireAfterSeconds")
   );
 
   if (ttlIndexes.length > 0) {
-    print(`\n  Collection: ${collName}`);
+    print(`\n  컬렉션: ${collName}`);
     ttlIndexes.forEach(idx => {
-      print(`    - ${idx.name}: ${JSON.stringify(idx.key)}, expires after ${idx.expireAfterSeconds}s`);
+      print(`    - ${idx.name}: ${JSON.stringify(idx.key)}, ${idx.expireAfterSeconds}초 후 만료`);
     });
   }
 });
 
 
-print("\n=== Summary ===");
-print("1. TTL Index automatically deletes expired documents");
-print("2. Background thread runs every 60 seconds");
-print("3. Works only on Date type fields");
-print("4. Cannot be compound index");
-print("5. Use expireAfterSeconds for duration-based expiration");
-print("6. Set expireAfterSeconds: 0 for absolute time expiration");
-print("7. Documents with null/missing date field won't expire");
-print("8. Use cases: sessions, logs, verification codes, carts");
-print("9. Update TTL using collMod command");
-print("10. Monitor with serverStatus().metrics.ttl");
+print("\n=== 요약 ===");
+print("1. TTL 인덱스는 만료된 문서를 자동으로 삭제");
+print("2. 백그라운드 스레드가 60초마다 실행");
+print("3. Date 타입 필드에만 작동");
+print("4. 복합 인덱스가 될 수 없음");
+print("5. 기간 기반 만료에는 expireAfterSeconds 사용");
+print("6. 절대 시간 만료에는 expireAfterSeconds: 0 설정");
+print("7. null/누락된 날짜 필드를 가진 문서는 만료되지 않음");
+print("8. 사용 사례: 세션, 로그, 인증 코드, 장바구니");
+print("9. collMod 명령을 사용하여 TTL 업데이트");
+print("10. serverStatus().metrics.ttl로 모니터링");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 실행:");
 print("  db.sessions.drop();");
 print("  db.logs.drop();");
 print("  db.verificationCodes.drop();");

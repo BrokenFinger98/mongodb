@@ -18,17 +18,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Implementation of ProductRepositoryCustom using MongoTemplate.
+ * MongoTemplate을 사용한 ProductRepositoryCustom의 구현체.
  *
- * Demonstrates:
- * - MongoTemplate for complex query operations
- * - Criteria API for dynamic query building
- * - Aggregation pipeline for analytical queries
- * - Pagination support with MongoTemplate
- * - Dynamic filter criteria construction
+ * 학습 내용:
+ * - 복잡한 쿼리 작업을 위한 MongoTemplate
+ * - 동적 쿼리 빌딩을 위한 Criteria API
+ * - 분석 쿼리를 위한 Aggregation 파이프라인
+ * - MongoTemplate을 사용한 페이지네이션 지원
+ * - 동적 필터 조건 구성
  *
- * MongoTemplate provides more control than derived query methods, enabling
- * complex queries, aggregations, and programmatic criteria construction.
+ * MongoTemplate은 파생 쿼리 메서드보다 더 많은 제어를 제공하며,
+ * 복잡한 쿼리, 집계, 프로그래밍 방식의 조건 구성을 가능하게 합니다.
  */
 @Repository
 @RequiredArgsConstructor
@@ -37,27 +37,27 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     private final MongoTemplate mongoTemplate;
 
     /**
-     * Search products by multiple criteria.
+     * 여러 조건으로 상품 검색.
      *
-     * Builds a query with AND logic connecting all non-null criteria.
+     * 모든 null이 아닌 조건을 AND 로직으로 연결하는 쿼리를 구성합니다.
      *
-     * @param category Product category (nullable)
-     * @param minPrice Minimum price (nullable)
-     * @param maxPrice Maximum price (nullable)
-     * @param inStock Whether product must be in stock
-     * @return List of products matching all criteria
+     * @param category 상품 카테고리 (null 가능)
+     * @param minPrice 최소 가격 (null 가능)
+     * @param maxPrice 최대 가격 (null 가능)
+     * @param inStock 재고가 있어야 하는지 여부
+     * @return 모든 조건과 일치하는 상품 목록
      */
     @Override
     public List<Product> searchProducts(String category, BigDecimal minPrice, BigDecimal maxPrice, boolean inStock) {
-        // Start with an empty Criteria that will be AND'd with additional criteria
+        // 추가 조건과 AND로 결합될 빈 Criteria로 시작
         Criteria criteria = new Criteria();
 
-        // Add category filter if provided
+        // 카테고리가 제공된 경우 필터 추가
         if (category != null && !category.isEmpty()) {
             criteria = criteria.and("category").is(category);
         }
 
-        // Add price range filter if provided
+        // 가격 범위가 제공된 경우 필터 추가
         if (minPrice != null && maxPrice != null) {
             criteria = criteria.and("price").gte(minPrice).lte(maxPrice);
         } else if (minPrice != null) {
@@ -66,7 +66,7 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
             criteria = criteria.and("price").lte(maxPrice);
         }
 
-        // Add stock filter
+        // 재고 필터 추가
         if (inStock) {
             criteria = criteria.and("stock").gt(0);
         }
@@ -76,19 +76,19 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Find products by dynamic filter map with pagination.
+     * 페이지네이션이 적용된 동적 필터 맵으로 상품 검색.
      *
-     * Supports flexible filtering through a map-based approach.
-     * Recognized filter keys:
-     * - "category": String - exact category match
-     * - "minPrice": BigDecimal - minimum price
-     * - "maxPrice": BigDecimal - maximum price
-     * - "stock": Integer - minimum stock level
-     * - "active": Boolean - active status
+     * 맵 기반 접근 방식을 통해 유연한 필터링을 지원합니다.
+     * 인식되는 필터 키:
+     * - "category": String - 정확한 카테고리 일치
+     * - "minPrice": BigDecimal - 최소 가격
+     * - "maxPrice": BigDecimal - 최대 가격
+     * - "stock": Integer - 최소 재고 수준
+     * - "active": Boolean - 활성 상태
      *
-     * @param filterMap Map containing filter criteria
-     * @param pageable Pagination information
-     * @return Page of products matching filters
+     * @param filterMap 필터 조건을 포함하는 맵
+     * @param pageable 페이지네이션 정보
+     * @return 필터와 일치하는 상품 페이지
      */
     @Override
     public Page<Product> findByDynamicFilter(Map<String, Object> filterMap, Pageable pageable) {
@@ -96,22 +96,22 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
 
         Query query = new Query(criteria).with(pageable);
 
-        // Total count for pagination
+        // 페이지네이션을 위한 전체 개수
         long total = mongoTemplate.count(new Query(criteria), Product.class);
 
-        // Fetch paginated results
+        // 페이지네이션이 적용된 결과 조회
         List<Product> products = mongoTemplate.find(query, Product.class);
 
         return new PageImpl<>(products, pageable, total);
     }
 
     /**
-     * Find products containing all specified tags.
+     * 지정된 모든 태그를 포함하는 상품 검색.
      *
-     * Uses $all operator to find documents where tags array contains all values.
+     * tags 배열에 모든 값이 포함된 문서를 찾기 위해 $all 연산자를 사용합니다.
      *
-     * @param tags List of tags that product must contain
-     * @return Products containing all specified tags
+     * @param tags 상품이 포함해야 하는 태그 목록
+     * @return 지정된 모든 태그를 포함하는 상품
      */
     @Override
     public List<Product> findProductsWithAllTags(List<String> tags) {
@@ -121,12 +121,12 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Find products containing any of the specified tags.
+     * 지정된 태그 중 하나라도 포함하는 상품 검색.
      *
-     * Uses $in operator to find documents where tags array contains at least one value.
+     * tags 배열에 하나 이상의 값이 포함된 문서를 찾기 위해 $in 연산자를 사용합니다.
      *
-     * @param tags List of tags where product must contain at least one
-     * @return Products containing any of the specified tags
+     * @param tags 상품이 하나 이상 포함해야 하는 태그 목록
+     * @return 지정된 태그 중 하나라도 포함하는 상품
      */
     @Override
     public List<Product> findProductsWithAnyTag(List<String> tags) {
@@ -136,17 +136,17 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Search products by text on name and category fields.
+     * 이름과 카테고리 필드에서 텍스트로 상품 검색.
      *
-     * Performs case-insensitive partial matching on name and category.
+     * 이름과 카테고리에 대해 대소문자를 구분하지 않는 부분 일치를 수행합니다.
      *
-     * @param searchText Text to search for
-     * @param pageable Pagination information
-     * @return Page of products matching search text
+     * @param searchText 검색할 텍스트
+     * @param pageable 페이지네이션 정보
+     * @return 검색 텍스트와 일치하는 상품 페이지
      */
     @Override
     public Page<Product> searchByText(String searchText, Pageable pageable) {
-        // Create OR criteria for name and category search
+        // 이름과 카테고리 검색을 위한 OR 조건 생성
         Criteria criteria = new Criteria().orOperator(
                 Criteria.where("name").regex(searchText, "i"),
                 Criteria.where("category").regex(searchText, "i")
@@ -160,34 +160,34 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Get product statistics by category using aggregation pipeline.
+     * Aggregation 파이프라인을 사용하여 카테고리별 상품 통계 가져오기.
      *
-     * Demonstrates MongoDB aggregation framework:
-     * 1. $group - Groups products by category and calculates statistics
-     * 2. Custom result mapping to CategoryStatistics record
+     * MongoDB Aggregation 프레임워크 학습:
+     * 1. $group - 카테고리별로 상품을 그룹화하고 통계 계산
+     * 2. CategoryStatistics 레코드로 커스텀 결과 매핑
      *
-     * @return List of category statistics
+     * @return 카테고리 통계 목록
      */
     @Override
     public List<CategoryStatistics> getCategoryStatistics() {
-        // Create aggregation pipeline
+        // Aggregation 파이프라인 생성
         Aggregation aggregation = Aggregation.newAggregation(
-                // Stage 1: Group by category and calculate statistics
+                // Stage 1: 카테고리별로 그룹화하고 통계 계산
                 Aggregation.group("category")
                         .count().as("productCount")
                         .avg("price").as("averagePrice")
                         .avg("stock").as("averageStock")
                         .sum("price").as("totalValue"),
 
-                // Stage 2: Sort by product count descending
+                // Stage 2: 상품 개수 기준 내림차순 정렬
                 Aggregation.sort(org.springframework.data.domain.Sort.Direction.DESC, "productCount"),
 
-                // Stage 3: Project fields for result mapping
+                // Stage 3: 결과 매핑을 위한 필드 프로젝션
                 Aggregation.project("productCount", "averagePrice", "averageStock", "totalValue")
                         .and("_id").as("category")
         );
 
-        // Execute aggregation
+        // Aggregation 실행
         AggregationResults<CategoryStatistics> results = mongoTemplate.aggregate(
                 aggregation,
                 Product.class,
@@ -198,14 +198,14 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Find products matching name pattern and price range.
+     * 이름 패턴과 가격 범위와 일치하는 상품 검색.
      *
-     * Uses regex for flexible name matching and range for price.
+     * 유연한 이름 매칭을 위해 정규식을, 가격을 위해 범위를 사용합니다.
      *
-     * @param namePattern Regex pattern for product name
-     * @param minPrice Minimum price
-     * @param maxPrice Maximum price
-     * @return Products matching all criteria
+     * @param namePattern 상품 이름의 정규식 패턴
+     * @param minPrice 최소 가격
+     * @param maxPrice 최대 가격
+     * @return 모든 조건과 일치하는 상품
      */
     @Override
     public List<Product> findByNamePatternAndPriceRange(String namePattern, BigDecimal minPrice, BigDecimal maxPrice) {
@@ -217,14 +217,14 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Get products sorted by specified field with pagination.
+     * 페이지네이션이 적용된 지정된 필드로 정렬된 상품 가져오기.
      *
-     * Demonstrates sort direction control and pagination combination.
+     * 정렬 방향 제어와 페이지네이션 결합을 학습합니다.
      *
-     * @param sortField Primary sort field
-     * @param ascending Sort direction
-     * @param pageable Pagination information
-     * @return Page of products sorted by specified field
+     * @param sortField 기본 정렬 필드
+     * @param ascending 정렬 방향
+     * @param pageable 페이지네이션 정보
+     * @return 지정된 필드로 정렬된 상품 페이지
      */
     @Override
     public Page<Product> findProductsSorted(String sortField, boolean ascending, Pageable pageable) {
@@ -232,7 +232,7 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
                 ascending ? org.springframework.data.domain.Sort.Direction.ASC
                         : org.springframework.data.domain.Sort.Direction.DESC;
 
-        // Merge sort from parameters with pageable sort
+        // 매개변수의 정렬을 pageable 정렬과 병합
         org.springframework.data.domain.Sort sort = org.springframework.data.domain.Sort
                 .by(direction, sortField);
 
@@ -244,10 +244,10 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Delete products matching dynamic filter criteria.
+     * 동적 필터 조건과 일치하는 상품 삭제.
      *
-     * @param filterMap Map containing delete criteria
-     * @return Number of deleted documents
+     * @param filterMap 삭제 조건을 포함하는 맵
+     * @return 삭제된 문서 수
      */
     @Override
     public long deleteByDynamicFilter(Map<String, Object> filterMap) {
@@ -259,26 +259,26 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
     }
 
     /**
-     * Helper method to build Criteria from a filter map.
+     * 필터 맵에서 Criteria를 구성하는 헬퍼 메서드.
      *
-     * Supports multiple filter keys:
-     * - "category": exact match
-     * - "minPrice" and "maxPrice": price range
-     * - "stock": minimum stock level
-     * - "active": active status
+     * 여러 필터 키를 지원합니다:
+     * - "category": 정확한 일치
+     * - "minPrice" 및 "maxPrice": 가격 범위
+     * - "stock": 최소 재고 수준
+     * - "active": 활성 상태
      *
-     * @param filterMap Map containing filter criteria
-     * @return Combined Criteria with AND logic
+     * @param filterMap 필터 조건을 포함하는 맵
+     * @return AND 로직으로 결합된 Criteria
      */
     private Criteria buildCriteriaFromMap(Map<String, Object> filterMap) {
         List<Criteria> criteriaList = new ArrayList<>();
 
-        // Add category filter
+        // 카테고리 필터 추가
         if (filterMap.containsKey("category") && filterMap.get("category") != null) {
             criteriaList.add(Criteria.where("category").is(filterMap.get("category")));
         }
 
-        // Add price range filters
+        // 가격 범위 필터 추가
         if (filterMap.containsKey("minPrice") && filterMap.get("minPrice") != null) {
             criteriaList.add(Criteria.where("price").gte(filterMap.get("minPrice")));
         }
@@ -286,17 +286,17 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
             criteriaList.add(Criteria.where("price").lte(filterMap.get("maxPrice")));
         }
 
-        // Add stock filter
+        // 재고 필터 추가
         if (filterMap.containsKey("stock") && filterMap.get("stock") != null) {
             criteriaList.add(Criteria.where("stock").gte(filterMap.get("stock")));
         }
 
-        // Add active filter
+        // 활성 필터 추가
         if (filterMap.containsKey("active") && filterMap.get("active") != null) {
             criteriaList.add(Criteria.where("active").is(filterMap.get("active")));
         }
 
-        // Combine all criteria with AND logic
+        // 모든 조건을 AND 로직으로 결합
         if (criteriaList.isEmpty()) {
             return new Criteria();
         }

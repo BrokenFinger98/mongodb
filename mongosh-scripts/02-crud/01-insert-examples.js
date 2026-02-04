@@ -1,39 +1,39 @@
 /**
  * 01-insert-examples.js
  *
- * Topic: Create Operations (insertOne, insertMany)
- * Learning objectives:
- * - Single document insertion with insertOne()
- * - Multiple document insertion with insertMany()
- * - Understand ordered vs unordered insert options
- * - Auto-generated _id field behavior
+ * 주제: Create 작업 (insertOne, insertMany)
+ * 학습 목표:
+ * - insertOne()으로 단일 문서 삽입
+ * - insertMany()로 여러 문서 삽입
+ * - ordered vs unordered 삽입 옵션 이해
+ * - 자동 생성되는 _id 필드 동작 이해
  *
- * RDB Comparison:
+ * RDB 비교:
  * - insertOne() ≈ INSERT INTO table VALUES (...)
  * - insertMany() ≈ INSERT INTO table VALUES (...), (...), (...)
  */
 
 // ========================================
-// Setup: Use learning database
+// 설정: learning 데이터베이스 사용
 // ========================================
 
 use learning;
 
-// Clean up existing data for fresh start
+// 깨끗한 시작을 위해 기존 데이터 정리
 db.products.drop();
 db.orders.drop();
 db.users.drop();
 
-print("\n=== Insert Examples Started ===\n");
+print("\n=== Insert 예제 시작 ===\n");
 
 // ========================================
-// Example 1: insertOne() - Single Document
+// 예제 1: insertOne() - 단일 문서
 // ========================================
 
-print("--- Example 1: insertOne() ---");
+print("--- 예제 1: insertOne() ---");
 
-// Insert a single product document
-// MongoDB automatically generates _id if not provided
+// 단일 제품 문서 삽입
+// MongoDB는 _id를 제공하지 않으면 자동으로 생성합니다
 const result1 = db.products.insertOne({
     name: "Laptop",
     price: 1500000,
@@ -48,20 +48,20 @@ const result1 = db.products.insertOne({
     createdAt: new Date()
 });
 
-print("Inserted document ID: " + result1.insertedId);
+print("삽입된 문서 ID: " + result1.insertedId);
 print("Acknowledged: " + result1.acknowledged);
 
-// RDB Comparison:
+// RDB 비교:
 // INSERT INTO products (name, price, category, stock, created_at)
 // VALUES ('Laptop', 1500000, 'Electronics', 10, NOW());
 
 // ========================================
-// Example 2: insertOne() with Custom _id
+// 예제 2: insertOne() - 커스텀 _id
 // ========================================
 
-print("\n--- Example 2: Custom _id ---");
+print("\n--- 예제 2: 커스텀 _id ---");
 
-// You can specify your own _id (not recommended in production)
+// 자신만의 _id를 지정할 수 있습니다 (프로덕션에서는 권장하지 않음)
 db.products.insertOne({
     _id: "PROD-001",
     name: "Mouse",
@@ -72,16 +72,16 @@ db.products.insertOne({
     createdAt: new Date()
 });
 
-print("Product with custom _id inserted");
+print("커스텀 _id를 가진 제품이 삽입되었습니다");
 
 // ========================================
-// Example 3: insertMany() - Ordered Insert
+// 예제 3: insertMany() - 순차 삽입
 // ========================================
 
-print("\n--- Example 3: insertMany() Ordered ---");
+print("\n--- 예제 3: insertMany() 순차(Ordered) ---");
 
-// ordered: true (default) - stops on first error
-// If document #2 fails, document #3 won't be inserted
+// ordered: true (기본값) - 첫 번째 오류에서 중단
+// 문서 #2가 실패하면, 문서 #3은 삽입되지 않습니다
 const result3 = db.products.insertMany([
     {
         name: "Keyboard",
@@ -111,18 +111,18 @@ const result3 = db.products.insertMany([
     }
 ], { ordered: true });
 
-print("Inserted " + result3.insertedIds.length + " documents");
-print("Inserted IDs: ");
+print(result3.insertedIds.length + "개의 문서가 삽입되었습니다");
+print("삽입된 ID들: ");
 printjson(result3.insertedIds);
 
 // ========================================
-// Example 4: insertMany() - Unordered Insert
+// 예제 4: insertMany() - 비순차 삽입
 // ========================================
 
-print("\n--- Example 4: insertMany() Unordered ---");
+print("\n--- 예제 4: insertMany() 비순차(Unordered) ---");
 
-// ordered: false - continues even if some documents fail
-// Useful for bulk imports where partial success is acceptable
+// ordered: false - 일부 문서가 실패해도 계속 진행
+// 부분 성공이 허용되는 대량 임포트에 유용합니다
 db.orders.insertMany([
     {
         orderNumber: "ORD-001",
@@ -157,33 +157,33 @@ db.orders.insertMany([
     }
 ], { ordered: false });
 
-print("Orders inserted successfully");
+print("주문이 성공적으로 삽입되었습니다");
 
 // ========================================
-// Example 5: Handling Duplicate _id
+// 예제 5: 중복 _id 처리
 // ========================================
 
-print("\n--- Example 5: Duplicate _id Error ---");
+print("\n--- 예제 5: 중복 _id 오류 ---");
 
-// This will fail because _id must be unique
+// _id는 고유해야 하므로 실패합니다
 try {
     db.products.insertOne({
-        _id: "PROD-001",  // Already exists
+        _id: "PROD-001",  // 이미 존재함
         name: "Duplicate Product",
         price: 10000
     });
 } catch (e) {
-    print("Error: " + e.message);
-    print("Reason: _id must be unique");
+    print("오류: " + e.message);
+    print("이유: _id는 고유해야 합니다");
 }
 
 // ========================================
-// Example 6: Batch Insert Performance
+// 예제 6: 대량 삽입 성능
 // ========================================
 
-print("\n--- Example 6: Batch Insert (100 users) ---");
+print("\n--- 예제 6: 대량 삽입 (100명의 사용자) ---");
 
-// Generate 100 user documents for bulk insert
+// 대량 삽입을 위한 100개의 사용자 문서 생성
 const users = [];
 for (let i = 1; i <= 100; i++) {
     users.push({
@@ -193,7 +193,7 @@ for (let i = 1; i <= 100; i++) {
         age: 20 + (i % 50),
         city: ["서울", "부산", "대구", "인천", "광주"][i % 5],
         registeredAt: new Date(),
-        isActive: i % 3 !== 0  // 2/3 of users are active
+        isActive: i % 3 !== 0  // 2/3의 사용자가 활성 상태
     });
 }
 
@@ -201,21 +201,21 @@ const startTime = new Date();
 const bulkResult = db.users.insertMany(users, { ordered: false });
 const endTime = new Date();
 
-print("Inserted " + bulkResult.insertedIds.length + " users");
-print("Time taken: " + (endTime - startTime) + "ms");
+print(bulkResult.insertedIds.length + "명의 사용자가 삽입되었습니다");
+print("소요 시간: " + (endTime - startTime) + "ms");
 
-// RDB Comparison:
+// RDB 비교:
 // INSERT INTO users (user_id, name, email, age, city, registered_at, is_active)
-// VALUES (...), (...), (...) -- 100 rows
+// VALUES (...), (...), (...) -- 100개의 행
 
 // ========================================
-// Example 7: Nested Document Insert
+// 예제 7: 중첩 문서 삽입
 // ========================================
 
-print("\n--- Example 7: Nested Documents ---");
+print("\n--- 예제 7: 중첩 문서 ---");
 
-// MongoDB excels at storing nested/embedded documents
-// RDB would require multiple tables with foreign keys
+// MongoDB는 중첩/임베디드 문서 저장에 탁월합니다
+// RDB에서는 외래 키를 사용한 여러 테이블이 필요합니다
 db.orders.insertOne({
     orderNumber: "ORD-004",
     customer: {
@@ -256,9 +256,9 @@ db.orders.insertOne({
     updatedAt: new Date()
 });
 
-print("Order with nested documents inserted");
+print("중첩 문서를 포함한 주문이 삽입되었습니다");
 
-// RDB Comparison: Would need 4+ tables
+// RDB 비교: 4개 이상의 테이블이 필요합니다
 // - orders (id, customer_id, total_amount, ...)
 // - customers (id, name, email, address_id, ...)
 // - addresses (id, street, city, zipcode, country)
@@ -266,44 +266,44 @@ print("Order with nested documents inserted");
 // - payments (id, order_id, method, transaction_id, ...)
 
 // ========================================
-// Verification: Count Documents
+// 검증: 문서 수 확인
 // ========================================
 
-print("\n=== Verification ===");
-print("Products count: " + db.products.countDocuments());
-print("Orders count: " + db.orders.countDocuments());
-print("Users count: " + db.users.countDocuments());
+print("\n=== 검증 ===");
+print("제품 수: " + db.products.countDocuments());
+print("주문 수: " + db.orders.countDocuments());
+print("사용자 수: " + db.users.countDocuments());
 
-// Show sample documents
-print("\nSample Product:");
+// 샘플 문서 표시
+print("\n샘플 제품:");
 printjson(db.products.findOne({ name: "Laptop" }));
 
-print("\nSample Order with Nested Data:");
+print("\n중첩 데이터를 포함한 샘플 주문:");
 printjson(db.orders.findOne({ orderNumber: "ORD-004" }));
 
-print("\n=== Insert Examples Completed ===\n");
+print("\n=== Insert 예제 완료 ===\n");
 
 // ========================================
-// Key Takeaways
+// 핵심 요약
 // ========================================
 
 /*
-1. insertOne() - Single document, returns insertedId
-2. insertMany() - Multiple documents, returns array of insertedIds
-3. ordered:true (default) - Sequential insert, stops on error
-4. ordered:false - Parallel insert, continues on error
-5. _id auto-generation - ObjectId() created if not provided
-6. Nested documents - Store related data together (denormalization)
-7. No schema enforcement - Flexible document structure
+1. insertOne() - 단일 문서, insertedId 반환
+2. insertMany() - 여러 문서, insertedIds 배열 반환
+3. ordered:true (기본값) - 순차 삽입, 오류 시 중단
+4. ordered:false - 병렬 삽입, 오류 시 계속 진행
+5. _id 자동 생성 - 제공하지 않으면 ObjectId() 생성
+6. 중첩 문서 - 관련 데이터를 함께 저장 (비정규화)
+7. 스키마 강제 없음 - 유연한 문서 구조
 
-RDB vs MongoDB Insert:
+RDB vs MongoDB 삽입:
 ┌────────────────────┬──────────────────────┬────────────────────┐
-│ Operation          │ RDB                  │ MongoDB            │
+│ 작업               │ RDB                  │ MongoDB            │
 ├────────────────────┼──────────────────────┼────────────────────┤
-│ Single insert      │ INSERT VALUES (...)  │ insertOne(doc)     │
-│ Bulk insert        │ INSERT VALUES (...)+ │ insertMany([docs]) │
-│ Auto ID            │ AUTO_INCREMENT       │ ObjectId()         │
-│ Nested data        │ Multiple tables+FK   │ Embedded documents │
-│ Transaction        │ Required for safety  │ Single doc atomic  │
+│ 단일 삽입          │ INSERT VALUES (...)  │ insertOne(doc)     │
+│ 대량 삽입          │ INSERT VALUES (...)+ │ insertMany([docs]) │
+│ 자동 ID            │ AUTO_INCREMENT       │ ObjectId()         │
+│ 중첩 데이터        │ 여러 테이블+FK       │ 임베디드 문서      │
+│ 트랜잭션           │ 안전성을 위해 필요   │ 단일 문서는 원자적 │
 └────────────────────┴──────────────────────┴────────────────────┘
 */

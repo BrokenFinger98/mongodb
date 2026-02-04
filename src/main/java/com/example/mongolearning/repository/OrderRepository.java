@@ -9,29 +9,29 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Order repository
+ * 주문 리포지토리
  *
- * Demonstrates:
- * - Query methods with multiple conditions
- * - Date range queries
- * - Enum field queries
+ * 학습 내용:
+ * - 여러 조건을 사용하는 쿼리 메서드
+ * - 날짜 범위 쿼리
+ * - Enum 필드 쿼리
  */
 @Repository
 public interface OrderRepository extends MongoRepository<Order, String> {
 
-    // Find orders by customer ID
+    // 고객 ID로 주문 검색
     List<Order> findByCustomerId(String customerId);
 
-    // Find orders by status
+    // 주문 상태로 검색
     List<Order> findByStatus(Order.OrderStatus status);
 
-    // Find orders by customer and status
+    // 고객과 상태로 주문 검색
     List<Order> findByCustomerIdAndStatus(String customerId, Order.OrderStatus status);
 
-    // Find orders within date range
+    // 날짜 범위로 주문 검색
     List<Order> findByOrderDateBetween(LocalDateTime startDate, LocalDateTime endDate);
 
-    // Custom query - find recent orders for customer
+    // 커스텀 쿼리 - 고객의 최근 주문 조회
     @Query(value = "{ 'customer_id': ?0 }", sort = "{ 'order_date': -1 }")
     List<Order> findRecentOrdersByCustomer(String customerId);
 }

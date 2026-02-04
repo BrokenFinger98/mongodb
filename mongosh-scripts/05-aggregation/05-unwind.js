@@ -1,34 +1,34 @@
 /**
- * 05. $unwind - Array Unwinding
+ * 05. $unwind - 배열 펼치기
  *
- * Learning objectives:
- * - $unwind: Deconstruct arrays into separate documents
- * - preserveNullAndEmptyArrays option
- * - includeArrayIndex option
- * - Working with embedded documents
- * - Array flattening patterns
+ * 학습 목표:
+ * - $unwind: 배열을 개별 문서로 분해
+ * - preserveNullAndEmptyArrays 옵션
+ * - includeArrayIndex 옵션
+ * - 내장 문서 작업
+ * - 배열 평탄화 패턴
  *
- * Concept:
- * $unwind converts each element of an array into a separate document
- * Input:  { _id: 1, items: ['a', 'b', 'c'] }
- * Output: { _id: 1, items: 'a' }
+ * 개념:
+ * $unwind는 배열의 각 요소를 별도의 문서로 변환합니다
+ * 입력:  { _id: 1, items: ['a', 'b', 'c'] }
+ * 출력: { _id: 1, items: 'a' }
  *         { _id: 1, items: 'b' }
  *         { _id: 1, items: 'c' }
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 데이터 정리
 db.orders.drop();
 db.surveys.drop();
 db.students.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.orders.insertMany([
     {
@@ -64,7 +64,7 @@ db.orders.insertMany([
         customerName: "Charlie",
         status: "pending",
         orderDate: new Date("2024-03-05"),
-        items: []  // Empty array
+        items: []  // 빈 배열
     },
     {
         _id: "O004",
@@ -105,7 +105,7 @@ db.surveys.insertMany([
         _id: "S003",
         surveyName: "Customer Satisfaction Q1 2024",
         respondent: "Charlie",
-        responses: []  // No responses
+        responses: []  // 응답 없음
     }
 ]);
 
@@ -130,18 +130,18 @@ db.students.insertMany([
     {
         _id: "ST003",
         name: "Charlie",
-        courses: []  // Not enrolled in any courses
+        courses: []  // 수강 중인 과목 없음
     }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $unwind
+// Example 1: 기본 $unwind
 // ============================================================
 
-print("\n=== Example 1: Basic unwind - Expand order items ===");
-print("Convert each order item into a separate document\n");
+print("\n=== Example 1: 기본 unwind - 주문 아이템 펼치기 ===");
+print("각 주문 아이템을 별도의 문서로 변환\n");
 
 db.orders.aggregate([
     { $unwind: "$items" },
@@ -158,31 +158,31 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: $unwind removes empty arrays by default
+// Example 2: $unwind는 기본적으로 빈 배열 제거
 // ============================================================
 
-print("\n=== Example 2: Default behavior - Empty arrays removed ===");
-print("Notice: ORD003 (with empty items array) is not in the result\n");
+print("\n=== Example 2: 기본 동작 - 빈 배열 제거됨 ===");
+print("주의: ORD003 (빈 items 배열 포함)이 결과에 없습니다\n");
 
 const resultCount = db.orders.aggregate([
     { $unwind: "$items" }
 ]).toArray().length;
 
-print(`Total documents after unwind: ${resultCount}`);
-print("(Original: 4 orders, but only 3 have items)\n");
+print(`unwind 후 전체 문서 수: ${resultCount}`);
+print("(원본: 4개 주문, 그러나 3개만 아이템 포함)\n");
 
 // ============================================================
-// Example 3: preserveNullAndEmptyArrays option
+// Example 3: preserveNullAndEmptyArrays 옵션
 // ============================================================
 
-print("\n=== Example 3: Preserve empty arrays ===");
-print("Use preserveNullAndEmptyArrays: true to keep documents with empty arrays\n");
+print("\n=== Example 3: 빈 배열 보존하기 ===");
+print("preserveNullAndEmptyArrays: true를 사용해 빈 배열이 있는 문서 유지\n");
 
 db.orders.aggregate([
     {
         $unwind: {
             path: "$items",
-            preserveNullAndEmptyArrays: true  // Keep documents even if array is empty or missing
+            preserveNullAndEmptyArrays: true  // 배열이 비었거나 없어도 문서 유지
         }
     },
     {
@@ -197,17 +197,17 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: includeArrayIndex option
+// Example 4: includeArrayIndex 옵션
 // ============================================================
 
-print("\n=== Example 4: Include array index ===");
-print("Track the position of each element in the original array\n");
+print("\n=== Example 4: 배열 인덱스 포함하기 ===");
+print("원본 배열에서 각 요소의 위치 추적\n");
 
 db.orders.aggregate([
     {
         $unwind: {
             path: "$items",
-            includeArrayIndex: "itemIndex"  // Add field with array position (0-based)
+            includeArrayIndex: "itemIndex"  // 배열 위치를 필드로 추가 (0부터 시작)
         }
     },
     {
@@ -222,13 +222,13 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: Multiple $unwind stages
+// Example 5: 여러 개의 $unwind 단계
 // ============================================================
 
-print("\n=== Example 5: Nested arrays - Multiple unwinds ===");
-print("Use multiple unwind stages for nested arrays\n");
+print("\n=== Example 5: 중첩 배열 - 여러 개의 unwind ===");
+print("중첩된 배열에 여러 unwind 단계 사용\n");
 
-// Insert sample data with nested arrays
+// 중첩 배열이 있는 샘플 데이터 삽입
 db.orders.insertOne({
     _id: "O005",
     orderNumber: "ORD005",
@@ -247,8 +247,8 @@ db.orders.insertOne({
 
 db.orders.aggregate([
     { $match: { orderNumber: "ORD005" } },
-    { $unwind: "$items" },              // First unwind: items array
-    { $unwind: "$items.contents" },     // Second unwind: nested contents array
+    { $unwind: "$items" },              // 첫 번째 unwind: items 배열
+    { $unwind: "$items.contents" },     // 두 번째 unwind: 중첩된 contents 배열
     {
         $project: {
             _id: 0,
@@ -260,11 +260,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: $unwind + $group pattern (array analysis)
+// Example 6: $unwind + $group 패턴 (배열 분석)
 // ============================================================
 
-print("\n=== Example 6: Unwind + Group - Product sales analysis ===");
-print("Pattern: Unwind arrays, then group to analyze\n");
+print("\n=== Example 6: Unwind + Group - 제품 판매 분석 ===");
+print("패턴: 배열을 펼친 후 그룹화하여 분석\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
@@ -282,11 +282,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: Survey response analysis
+// Example 7: 설문 응답 분석
 // ============================================================
 
-print("\n=== Example 7: Survey response analysis ===");
-print("Analyze individual survey responses\n");
+print("\n=== Example 7: 설문 응답 분석 ===");
+print("개별 설문 응답 분석\n");
 
 db.surveys.aggregate([
     { $unwind: "$responses" },
@@ -302,15 +302,15 @@ db.surveys.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: Calculate average from array elements
+// Example 8: 배열 요소의 평균 계산
 // ============================================================
 
-print("\n=== Example 8: Calculate satisfaction score average ===");
-print("Unwind + Filter + Group to calculate averages\n");
+print("\n=== Example 8: 만족도 점수 평균 계산 ===");
+print("Unwind + Filter + Group으로 평균 계산\n");
 
 db.surveys.aggregate([
     { $unwind: "$responses" },
-    // Filter only numeric satisfaction scores
+    // 숫자 만족도 점수만 필터링
     {
         $match: {
             "responses.question": "How satisfied are you?",
@@ -327,11 +327,11 @@ db.surveys.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Student course enrollment analysis
+// Example 9: 학생 수강 분석
 // ============================================================
 
-print("\n=== Example 9: Course enrollment analysis ===");
-print("Find most popular courses\n");
+print("\n=== Example 9: 과목 수강 분석 ===");
+print("가장 인기 있는 과목 찾기\n");
 
 db.students.aggregate([
     { $unwind: "$courses" },
@@ -360,11 +360,11 @@ db.students.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: Student credit hours calculation
+// Example 10: 학생 학점 시간 계산
 // ============================================================
 
-print("\n=== Example 10: Total credit hours per student ===");
-print("Preserve students with no courses using preserveNullAndEmptyArrays\n");
+print("\n=== Example 10: 학생별 총 학점 시간 ===");
+print("preserveNullAndEmptyArrays를 사용해 수강 과목이 없는 학생 보존\n");
 
 db.students.aggregate([
     {
@@ -386,17 +386,17 @@ db.students.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Complex filtering after unwind
+// Example 11: unwind 후 복잡한 필터링
 // ============================================================
 
-print("\n=== Example 11: Find high-value items (> 100,000) ===");
-print("Unwind then filter individual items\n");
+print("\n=== Example 11: 고가 아이템 찾기 (> 100,000) ===");
+print("Unwind 후 개별 아이템 필터링\n");
 
 db.orders.aggregate([
     { $unwind: "$items" },
     {
         $match: {
-            "items.price": { $gt: 100000 }  // Filter after unwind
+            "items.price": { $gt: 100000 }  // unwind 후 필터링
         }
     },
     {
@@ -412,13 +412,13 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 12: Combine unwind with lookup
+// Example 12: unwind와 lookup 결합
 // ============================================================
 
-print("\n=== Example 12: Unwind + Lookup pattern ===");
-print("Expand array elements then join with another collection\n");
+print("\n=== Example 12: Unwind + Lookup 패턴 ===");
+print("배열 요소를 펼친 후 다른 컬렉션과 조인\n");
 
-// Create products collection for lookup
+// lookup을 위한 제품 컬렉션 생성
 db.products.drop();
 db.products.insertMany([
     { _id: "P001", name: "Laptop", category: "electronics", brand: "TechCorp" },
@@ -432,7 +432,7 @@ db.products.insertMany([
 db.orders.aggregate([
     { $match: { status: "completed" } },
     { $unwind: "$items" },
-    // Join with products to get additional info
+    // 제품과 조인하여 추가 정보 가져오기
     {
         $lookup: {
             from: "products",
@@ -458,17 +458,17 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Find the top 3 products by revenue");
-print("Requirements:");
-print("  1. Use completed orders only");
-print("  2. Calculate total revenue per product (quantity * price)");
-print("  3. Sort by revenue descending");
-print("  4. Show top 3\n");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 매출액 기준 상위 3개 제품 찾기");
+print("요구사항:");
+print("  1. 완료된 주문만 사용");
+print("  2. 제품별 총 매출액 계산 (수량 * 가격)");
+print("  3. 매출액 기준 내림차순 정렬");
+print("  4. 상위 3개 표시\n");
+print("해답:\n");
 
 db.orders.aggregate([
     { $match: { status: "completed" } },
@@ -494,4 +494,4 @@ db.orders.aggregate([
     }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

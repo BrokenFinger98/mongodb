@@ -16,13 +16,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Product service
+ * 상품 서비스
  *
- * Demonstrates:
- * - Using both MongoRepository and MongoTemplate
- * - CRUD operations
- * - Complex search queries
- * - Partial updates with MongoTemplate
+ * 학습 내용:
+ * - MongoRepository와 MongoTemplate 동시 사용
+ * - CRUD 기본 연산
+ * - 복잡한 검색 쿼리
+ * - MongoTemplate을 이용한 부분 업데이트
  */
 @Service
 @RequiredArgsConstructor
@@ -32,7 +32,7 @@ public class ProductService {
     private final MongoTemplate mongoTemplate;
 
     /**
-     * Create a new product
+     * 새로운 상품 생성
      */
     public Product createProduct(Product product) {
         product.setCreatedAt(LocalDateTime.now());
@@ -42,50 +42,50 @@ public class ProductService {
     }
 
     /**
-     * Find product by ID
+     * ID로 상품 조회
      */
     public Optional<Product> findById(String id) {
         return productRepository.findById(id);
     }
 
     /**
-     * Find all active products
+     * 활성화된 모든 상품 조회
      */
     public List<Product> findAllActiveProducts() {
         return productRepository.findByActiveTrue();
     }
 
     /**
-     * Search products by name (case-insensitive)
+     * 상품명으로 검색 (대소문자 무시)
      */
     public List<Product> searchByName(String name) {
         return productRepository.findByNameContainingIgnoreCase(name);
     }
 
     /**
-     * Find products by category
+     * 카테고리별 상품 조회
      */
     public List<Product> findByCategory(String category) {
         return productRepository.findByCategory(category);
     }
 
     /**
-     * Find products within price range
+     * 가격 범위로 상품 검색
      */
     public List<Product> findByPriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
         return productRepository.findByPriceBetween(minPrice, maxPrice);
     }
 
     /**
-     * Find products by tag
+     * 태그로 상품 검색
      */
     public List<Product> findByTag(String tag) {
         return productRepository.findByTagsContaining(tag);
     }
 
     /**
-     * Advanced search using MongoTemplate
-     * Demonstrates complex query building with multiple optional filters
+     * MongoTemplate을 사용한 고급 검색
+     * 여러 선택적 필터를 사용한 복잡한 쿼리 빌딩 예제
      */
     public List<Product> advancedSearch(String name, String category, BigDecimal minPrice,
                                        BigDecimal maxPrice, String tag, Boolean active) {
@@ -124,8 +124,8 @@ public class ProductService {
     }
 
     /**
-     * Update product price
-     * Demonstrates partial update using MongoTemplate
+     * 상품 가격 업데이트
+     * MongoTemplate을 사용한 부분 업데이트 예제
      */
     public boolean updatePrice(String productId, BigDecimal newPrice) {
         Query query = new Query(Criteria.where("_id").is(productId));
@@ -138,8 +138,8 @@ public class ProductService {
     }
 
     /**
-     * Update stock quantity
-     * Demonstrates atomic increment operation
+     * 재고 수량 업데이트
+     * 원자적 증감 연산 예제
      */
     public boolean updateStock(String productId, int quantity) {
         Query query = new Query(Criteria.where("_id").is(productId));
@@ -152,7 +152,7 @@ public class ProductService {
     }
 
     /**
-     * Deactivate product (soft delete)
+     * 상품 비활성화 (소프트 삭제)
      */
     public boolean deactivateProduct(String productId) {
         Query query = new Query(Criteria.where("_id").is(productId));
@@ -165,7 +165,7 @@ public class ProductService {
     }
 
     /**
-     * Update product (full update)
+     * 상품 정보 업데이트 (전체 업데이트)
      */
     public Product updateProduct(String productId, Product product) {
         product.setId(productId);
@@ -174,14 +174,14 @@ public class ProductService {
     }
 
     /**
-     * Delete product (hard delete)
+     * 상품 삭제 (하드 삭제)
      */
     public void deleteProduct(String productId) {
         productRepository.deleteById(productId);
     }
 
     /**
-     * Check if product has sufficient stock
+     * 상품 재고 충분 여부 확인
      */
     public boolean hasStock(String productId, int requiredQuantity) {
         Optional<Product> product = productRepository.findById(productId);
@@ -189,8 +189,8 @@ public class ProductService {
     }
 
     /**
-     * Get low stock products
-     * Demonstrates custom query with MongoTemplate
+     * 재고 부족 상품 조회
+     * MongoTemplate을 사용한 커스텀 쿼리 예제
      */
     public List<Product> findLowStockProducts(int threshold) {
         Query query = new Query()

@@ -1,32 +1,32 @@
 /**
- * 07. Conditional Expressions and Operators
+ * 07. 조건식과 연산자
  *
- * Learning objectives:
- * - $cond: If-then-else conditional expression
- * - $switch: Multi-branch conditional (like switch/case)
- * - $ifNull: Handle null/missing values
- * - Arithmetic expressions: $add, $subtract, $multiply, $divide, $mod
- * - Comparison operators: $eq, $ne, $gt, $gte, $lt, $lte
- * - Logical operators: $and, $or, $not
- * - String expressions: $concat, $substr, $toUpper, $toLower
+ * 학습 목표:
+ * - $cond: If-then-else 조건식
+ * - $switch: 다중 분기 조건식 (switch/case와 유사)
+ * - $ifNull: null/누락 값 처리
+ * - 산술 연산식: $add, $subtract, $multiply, $divide, $mod
+ * - 비교 연산자: $eq, $ne, $gt, $gte, $lt, $lte
+ * - 논리 연산자: $and, $or, $not
+ * - 문자열 연산식: $concat, $substr, $toUpper, $toLower
  *
- * These expressions are used within aggregation stages like $project, $addFields, $match
+ * 이러한 표현식은 $project, $addFields, $match 등의 집계 단계 내에서 사용됩니다
  */
 
 // ============================================================
-// Database setup
+// 데이터베이스 설정
 // ============================================================
 
 use('aggregation_practice');
 
-// Clean up
+// 데이터 정리
 db.orders.drop();
 db.products.drop();
 db.employees.drop();
 db.students.drop();
 
-// Insert sample data
-print("\n=== Inserting sample data ===");
+// 샘플 데이터 삽입
+print("\n=== 샘플 데이터 삽입 중 ===");
 
 db.orders.insertMany([
     { orderNumber: "ORD001", customerId: "C001", status: "completed", totalAmount: 1200000, discount: null, orderDate: new Date("2024-01-15"), shippingFee: 0 },
@@ -65,14 +65,14 @@ db.students.insertMany([
     { name: "Eve", midtermScore: 95, finalScore: 98, attendance: 100 }
 ]);
 
-print("Sample data inserted successfully!\n");
+print("샘플 데이터 삽입 완료!\n");
 
 // ============================================================
-// Example 1: Basic $cond (if-then-else)
+// Example 1: 기본 $cond (if-then-else)
 // ============================================================
 
-print("\n=== Example 1: $cond - Simple if-then-else ===");
-print("Categorize orders by amount\n");
+print("\n=== Example 1: $cond - 단순 if-then-else ===");
+print("금액별로 주문 분류\n");
 
 db.orders.aggregate([
     {
@@ -91,11 +91,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 2: Nested $cond (multiple conditions)
+// Example 2: 중첩 $cond (여러 조건)
 // ============================================================
 
-print("\n=== Example 2: Nested $cond - Multiple conditions ===");
-print("Categorize into three sizes\n");
+print("\n=== Example 2: 중첩 $cond - 여러 조건 ===");
+print("세 가지 크기로 분류\n");
 
 db.orders.aggregate([
     {
@@ -120,11 +120,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 3: $switch (cleaner multi-branch)
+// Example 3: $switch (더 깔끔한 다중 분기)
 // ============================================================
 
-print("\n=== Example 3: $switch - Multiple conditions (cleaner) ===");
-print("Better than nested $cond for multiple branches\n");
+print("\n=== Example 3: $switch - 여러 조건 (더 깔끔함) ===");
+print("여러 분기에는 중첩 $cond보다 나음\n");
 
 db.orders.aggregate([
     {
@@ -147,11 +147,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 4: $ifNull - Handle missing/null values
+// Example 4: $ifNull - 누락/null 값 처리
 // ============================================================
 
-print("\n=== Example 4: $ifNull - Provide default for null values ===");
-print("Replace null discount with 0\n");
+print("\n=== Example 4: $ifNull - null 값에 기본값 제공 ===");
+print("null 할인을 0으로 대체\n");
 
 db.orders.aggregate([
     {
@@ -159,7 +159,7 @@ db.orders.aggregate([
             orderNumber: 1,
             totalAmount: 1,
             discount: 1,
-            discountApplied: { $ifNull: ["$discount", 0] },  // Use 0 if discount is null
+            discountApplied: { $ifNull: ["$discount", 0] },  // discount가 null이면 0 사용
             finalAmount: {
                 $subtract: [
                     "$totalAmount",
@@ -171,11 +171,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 5: Arithmetic expressions
+// Example 5: 산술 연산식
 // ============================================================
 
-print("\n=== Example 5: Arithmetic operations ===");
-print("Calculate total cost with shipping\n");
+print("\n=== Example 5: 산술 연산 ===");
+print("배송비를 포함한 총 비용 계산\n");
 
 db.orders.aggregate([
     {
@@ -184,7 +184,7 @@ db.orders.aggregate([
             totalAmount: 1,
             shippingFee: 1,
             discount: { $ifNull: ["$discount", 0] },
-            // Arithmetic operations
+            // 산술 연산
             subtotal: { $subtract: ["$totalAmount", { $ifNull: ["$discount", 0] }] },
             finalTotal: {
                 $add: [
@@ -203,11 +203,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 6: Comparison operators
+// Example 6: 비교 연산자
 // ============================================================
 
-print("\n=== Example 6: Comparison operators ===");
-print("Check various conditions\n");
+print("\n=== Example 6: 비교 연산자 ===");
+print("다양한 조건 확인\n");
 
 db.orders.aggregate([
     {
@@ -225,11 +225,11 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 7: Logical operators ($and, $or, $not)
+// Example 7: 논리 연산자 ($and, $or, $not)
 // ============================================================
 
-print("\n=== Example 7: Logical operators ===");
-print("Combine multiple conditions\n");
+print("\n=== Example 7: 논리 연산자 ===");
+print("여러 조건 결합\n");
 
 db.orders.aggregate([
     {
@@ -237,21 +237,21 @@ db.orders.aggregate([
             orderNumber: 1,
             totalAmount: 1,
             status: 1,
-            // AND: Large order AND completed
+            // AND: 큰 주문이고 완료됨
             isLargeCompleted: {
                 $and: [
                     { $gte: ["$totalAmount", 500000] },
                     { $eq: ["$status", "completed"] }
                 ]
             },
-            // OR: Either pending or cancelled
+            // OR: 대기 중이거나 취소됨
             needsAttention: {
                 $or: [
                     { $eq: ["$status", "pending"] },
                     { $eq: ["$status", "cancelled"] }
                 ]
             },
-            // NOT: Not completed
+            // NOT: 완료되지 않음
             isNotCompleted: {
                 $not: { $eq: ["$status", "completed"] }
             }
@@ -260,27 +260,27 @@ db.orders.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 8: String expressions
+// Example 8: 문자열 연산식
 // ============================================================
 
-print("\n=== Example 8: String operations ===");
-print("Manipulate string fields\n");
+print("\n=== Example 8: 문자열 연산 ===");
+print("문자열 필드 조작\n");
 
 db.products.aggregate([
     {
         $project: {
             name: 1,
             category: 1,
-            // Concatenate strings
+            // 문자열 연결
             displayName: {
                 $concat: [
-                    { $toUpper: { $substr: ["$category", 0, 1] } },  // First letter uppercase
-                    { $substr: ["$category", 1, -1] },               // Rest of category
+                    { $toUpper: { $substr: ["$category", 0, 1] } },  // 첫 글자 대문자
+                    { $substr: ["$category", 1, -1] },               // 카테고리의 나머지
                     " - ",
                     "$name"
                 ]
             },
-            // String manipulation
+            // 문자열 조작
             upperName: { $toUpper: "$name" },
             lowerCategory: { $toLower: "$category" },
             nameLength: { $strLenCP: "$name" }
@@ -289,18 +289,18 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 9: Complex business logic
+// Example 9: 복잡한 비즈니스 로직
 // ============================================================
 
-print("\n=== Example 9: Complex business logic - Stock status ===");
-print("Determine stock status and action needed\n");
+print("\n=== Example 9: 복잡한 비즈니스 로직 - 재고 상태 ===");
+print("재고 상태 및 필요한 조치 결정\n");
 
 db.products.aggregate([
     {
         $project: {
             name: 1,
             stock: 1,
-            // Stock status
+            // 재고 상태
             stockStatus: {
                 $switch: {
                     branches: [
@@ -311,7 +311,7 @@ db.products.aggregate([
                     default: "High Stock"
                 }
             },
-            // Action required
+            // 필요한 조치
             actionRequired: {
                 $cond: {
                     if: { $lte: ["$stock", 10] },
@@ -319,7 +319,7 @@ db.products.aggregate([
                     else: "No Action"
                 }
             },
-            // Urgency level
+            // 긴급도 수준
             urgencyLevel: {
                 $cond: {
                     if: { $eq: ["$stock", 0] },
@@ -344,11 +344,11 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 10: Calculate bonus based on performance
+// Example 10: 성과 기반 보너스 계산
 // ============================================================
 
-print("\n=== Example 10: Employee bonus calculation ===");
-print("Calculate bonus based on performance score and years of service\n");
+print("\n=== Example 10: 직원 보너스 계산 ===");
+print("성과 점수와 근속 연수 기반 보너스 계산\n");
 
 db.employees.aggregate([
     {
@@ -358,7 +358,7 @@ db.employees.aggregate([
             salary: 1,
             performanceScore: 1,
             yearsOfService: 1,
-            // Performance tier
+            // 성과 등급
             performanceTier: {
                 $switch: {
                     branches: [
@@ -369,10 +369,10 @@ db.employees.aggregate([
                     default: "Needs Improvement"
                 }
             },
-            // Bonus percentage
+            // 보너스 비율
             bonusPercentage: {
                 $add: [
-                    // Base bonus by performance
+                    // 성과 기반 기본 보너스
                     {
                         $switch: {
                             branches: [
@@ -383,17 +383,17 @@ db.employees.aggregate([
                             default: 0
                         }
                     },
-                    // Additional bonus for years of service
+                    // 근속 연수에 대한 추가 보너스
                     {
                         $cond: {
                             if: { $gte: ["$yearsOfService", 5] },
-                            then: { $multiply: [{ $subtract: ["$yearsOfService", 4] }, 1] },  // 1% per year after 5
+                            then: { $multiply: [{ $subtract: ["$yearsOfService", 4] }, 1] },  // 5년 후 연당 1%
                             else: 0
                         }
                     }
                 ]
             },
-            // Calculate actual bonus amount
+            // 실제 보너스 금액 계산
             bonusAmount: {
                 $multiply: [
                     "$salary",
@@ -430,11 +430,11 @@ db.employees.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 11: Grade calculation
+// Example 11: 성적 계산
 // ============================================================
 
-print("\n=== Example 11: Student grade calculation ===");
-print("Calculate final grade with weighted average\n");
+print("\n=== Example 11: 학생 성적 계산 ===");
+print("가중 평균으로 최종 성적 계산\n");
 
 db.students.aggregate([
     {
@@ -443,7 +443,7 @@ db.students.aggregate([
             midtermScore: 1,
             finalScore: 1,
             attendance: 1,
-            // Weighted average: midterm 30%, final 50%, attendance 20%
+            // 가중 평균: 중간고사 30%, 기말고사 50%, 출석 20%
             totalScore: {
                 $add: [
                     { $multiply: ["$midtermScore", 0.3] },
@@ -451,7 +451,7 @@ db.students.aggregate([
                     { $multiply: ["$attendance", 0.2] }
                 ]
             },
-            // Letter grade
+            // 학점
             letterGrade: {
                 $switch: {
                     branches: [
@@ -504,7 +504,7 @@ db.students.aggregate([
                     default: "F"
                 }
             },
-            // Pass/Fail
+            // 합격/불합격
             status: {
                 $cond: {
                     if: {
@@ -528,11 +528,11 @@ db.students.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Example 12: Product rating with fallback
+// Example 12: 대체값이 있는 제품 평점
 // ============================================================
 
-print("\n=== Example 12: Product rating with null handling ===");
-print("Handle missing ratings and categorize products\n");
+print("\n=== Example 12: null 처리가 있는 제품 평점 ===");
+print("누락된 평점 처리 및 제품 분류\n");
 
 db.products.aggregate([
     {
@@ -541,9 +541,9 @@ db.products.aggregate([
             category: 1,
             price: 1,
             rating: 1,
-            // Use default rating if null
+            // null이면 기본 평점 사용
             effectiveRating: { $ifNull: ["$rating", 3.0] },
-            // Rating category
+            // 평점 카테고리
             ratingCategory: {
                 $switch: {
                     branches: [
@@ -554,7 +554,7 @@ db.products.aggregate([
                     default: "Below Average"
                 }
             },
-            // Recommendation
+            // 추천 여부
             recommended: {
                 $and: [
                     { $gte: [{ $ifNull: ["$rating", 0] }, 4.0] },
@@ -566,19 +566,19 @@ db.products.aggregate([
 ]).forEach(printjson);
 
 // ============================================================
-// Practice Problem
+// 연습 문제
 // ============================================================
 
-print("\n=== Practice Problem ===");
-print("Problem: Create a customer order analysis with:");
-print("  1. Calculate actual paid amount (totalAmount - discount + shippingFee)");
-print("  2. Determine discount percentage (handle null discounts)");
-print("  3. Categorize order priority based on:");
-print("     - High: Large orders (>= 500000) that are pending");
-print("     - Medium: Pending orders < 500000");
-print("     - Low: All other orders");
-print("  4. Add order age in days from orderDate to now\n");
-print("Solution:\n");
+print("\n=== 연습 문제 ===");
+print("문제: 다음을 포함하는 고객 주문 분석 생성:");
+print("  1. 실제 지불 금액 계산 (totalAmount - discount + shippingFee)");
+print("  2. 할인 비율 결정 (null 할인 처리)");
+print("  3. 다음 기준으로 주문 우선순위 분류:");
+print("     - High: 대기 중인 큰 주문 (>= 500000)");
+print("     - Medium: 500000 미만의 대기 중 주문");
+print("     - Low: 기타 모든 주문");
+print("  4. orderDate부터 현재까지 주문 경과 일수 추가\n");
+print("해답:\n");
 
 db.orders.aggregate([
     {
@@ -589,21 +589,21 @@ db.orders.aggregate([
             discount: { $ifNull: ["$discount", 0] },
             shippingFee: 1,
             orderDate: 1,
-            // Calculate actual paid amount
+            // 실제 지불 금액 계산
             actualPaid: {
                 $add: [
                     { $subtract: ["$totalAmount", { $ifNull: ["$discount", 0] }] },
                     "$shippingFee"
                 ]
             },
-            // Discount percentage
+            // 할인 비율
             discountPercentage: {
                 $multiply: [
                     { $divide: [{ $ifNull: ["$discount", 0] }, "$totalAmount"] },
                     100
                 ]
             },
-            // Order priority
+            // 주문 우선순위
             priority: {
                 $switch: {
                     branches: [
@@ -624,11 +624,11 @@ db.orders.aggregate([
                     default: "Low"
                 }
             },
-            // Order age in days
+            // 주문 경과 일수
             orderAgeInDays: {
                 $divide: [
                     { $subtract: [new Date(), "$orderDate"] },
-                    1000 * 60 * 60 * 24  // Convert milliseconds to days
+                    1000 * 60 * 60 * 24  // 밀리초를 일로 변환
                 ]
             }
         }
@@ -636,4 +636,4 @@ db.orders.aggregate([
     { $sort: { priority: 1, orderAgeInDays: -1 } }
 ]).forEach(printjson);
 
-print("\n=== Script completed successfully! ===\n");
+print("\n=== 스크립트 실행 완료! ===\n");

@@ -12,9 +12,9 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
 
 /**
- * MongoDB configuration for learning project
- * Enables auditing for @CreatedDate, @LastModifiedDate annotations
- * Active only for non-test profiles
+ * MongoDB 학습 프로젝트 설정
+ * @CreatedDate, @LastModifiedDate 어노테이션을 위한 감시 기능 활성화
+ * test 프로필을 제외한 모든 프로필에서 활성화
  */
 @Configuration
 @EnableMongoAuditing

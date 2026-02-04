@@ -8,13 +8,12 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Embedded document representing an item within an order.
+ * 주문 내의 항목을 나타내는 내장된 문서입니다.
  *
- * This is denormalized data - we store product information directly in the order
- * to preserve the product name/price at the time of purchase, even if the product
- * details change later.
+ * 이는 역정규화된 데이터입니다 - 제품 정보를 주문에 직접 저장하여
+ * 나중에 제품 상세정보가 변경되어도 주문 시점의 제품명/가격을 보존합니다.
  *
- * Demonstrates the embedding pattern for one-to-many relationships in MongoDB.
+ * MongoDB에서 일대다 관계에 대한 내장(embedding) 패턴을 보여줍니다.
  */
 @Data
 @Builder
@@ -23,27 +22,27 @@ import java.math.BigDecimal;
 public class OrderItem {
 
     /**
-     * Reference to the Product document ID
+     * Product 문서 ID에 대한 참조
      */
     private String productId;
 
     /**
-     * Product name at the time of order (denormalized)
+     * 주문 시점의 제품명 (역정규화)
      */
     private String productName;
 
     /**
-     * Product price at the time of order (denormalized)
+     * 주문 시점의 제품 가격 (역정규화)
      */
     private BigDecimal price;
 
     /**
-     * Quantity ordered
+     * 주문한 수량
      */
     private Integer quantity;
 
     /**
-     * Calculate line total (price * quantity)
+     * 라인 총액(가격 * 수량) 계산
      */
     public BigDecimal getLineTotal() {
         if (price == null || quantity == null) {

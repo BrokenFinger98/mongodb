@@ -1,106 +1,106 @@
 /**
- * MongoDB Basics - Chapter 01: Connection & Database Exploration
+ * MongoDB 기초 - Chapter 01: 연결 및 데이터베이스 탐색
  *
- * Learning Objectives:
- * - How to connect to MongoDB using mongosh
- * - How to check available databases
- * - How to switch to a specific database
- * - Basic database information commands
+ * 학습 목표:
+ * - mongosh를 사용하여 MongoDB에 연결하는 방법
+ * - 사용 가능한 데이터베이스를 확인하는 방법
+ * - 특정 데이터베이스로 전환하는 방법
+ * - 기본 데이터베이스 정보 조회 명령어
  *
- * Prerequisites:
- * - MongoDB server running on localhost:27017 (default)
- * - mongosh command-line tool installed
+ * 준비사항:
+ * - MongoDB 서버가 localhost:27017 (기본값)에서 실행 중
+ * - mongosh 명령행 도구 설치됨
  *
- * Run this script with: mongosh < 01-connection.js
- * Or paste commands one by one in mongosh shell
+ * 실행 방법: mongosh < 01-connection.js
+ * 또는 mongosh 쉘에서 한 번에 하나씩 명령어 입력
  */
 
 // ============================================
-// 1. Check MongoDB Version
+// 1. MongoDB 버전 확인
 // ============================================
 print("=== MongoDB Connection & Version Info ===\n");
 
-// Display the version of MongoDB you're connected to
+// 연결된 MongoDB의 버전 표시
 db.version();
 
 
 // ============================================
-// 2. List All Available Databases
+// 2. 모든 사용 가능한 데이터베이스 나열
 // ============================================
 print("\n=== Listing All Available Databases ===\n");
 
-// Show all databases in the MongoDB instance
-// By default, MongoDB creates these system databases:
-// - admin: administrative database
-// - config: configuration database
-// - local: local database (doesn't replicate)
+// MongoDB 인스턴스의 모든 데이터베이스 표시
+// 기본적으로 MongoDB는 다음 시스템 데이터베이스를 생성합니다:
+// - admin: 관리 데이터베이스
+// - config: 구성 데이터베이스
+// - local: 로컬 데이터베이스 (복제되지 않음)
 show dbs;
 
 
 // ============================================
-// 3. Check Current Database
+// 3. 현재 데이터베이스 확인
 // ============================================
 print("\n=== Current Database ===\n");
 
-// When you start mongosh without specifying a database,
-// you're connected to the 'test' database by default
+// mongosh를 데이터베이스를 지정하지 않고 시작하면,
+// 기본적으로 'test' 데이터베이스에 연결됩니다
 db;
 print("Current database: " + db.getName());
 
 
 // ============================================
-// 4. Switch to a Specific Database
+// 4. 특정 데이터베이스로 전환
 // ============================================
 print("\n=== Switching Databases ===\n");
 
-// Switch to a database called 'learningdb'
-// If the database doesn't exist, MongoDB will create it
-// when you first insert data into a collection
+// 'learningdb'라는 데이터베이스로 전환
+// 데이터베이스가 존재하지 않으면, MongoDB는 처음 컬렉션에
+// 데이터를 삽입할 때 자동으로 생성합니다
 use learningdb;
 
 print("Switched to database: " + db.getName());
 
 
 // ============================================
-// 5. Get Database Statistics
+// 5. 데이터베이스 통계 조회
 // ============================================
 print("\n=== Database Statistics ===\n");
 
-// Display statistics about the current database
-// This shows:
-// - Number of collections
-// - Number of data files
-// - Total storage size
-// - Indexes information
+// 현재 데이터베이스의 통계 표시
+// 다음을 표시합니다:
+// - 컬렉션 수
+// - 데이터 파일 수
+// - 전체 저장소 크기
+// - 인덱스 정보
 db.stats();
 
 
 // ============================================
-// 6. List Collections in Current Database
+// 6. 현재 데이터베이스의 컬렉션 나열
 // ============================================
 print("\n=== Collections in Current Database ===\n");
 
-// List all collections in the current database
-// Since we just created 'learningdb', it should be empty
+// 현재 데이터베이스의 모든 컬렉션 나열
+// 'learningdb'를 방금 생성했으므로 비어있을 것입니다
 show collections;
 
 
 // ============================================
-// 7. Get Database Server Info
+// 7. 데이터베이스 서버 정보 조회
 // ============================================
 print("\n=== Server Information ===\n");
 
-// Get detailed server status information
+// 상세한 서버 상태 정보 조회
 db.serverStatus();
 
 
 // ============================================
-// Summary
+// 요약
 // ============================================
 print("\n=== Key Takeaways ===");
-print("1. 'show dbs' lists all databases");
-print("2. 'db' shows current database");
-print("3. 'use databaseName' switches to a database");
-print("4. 'db.stats()' shows database statistics");
-print("5. 'show collections' lists all collections in current database");
-print("6. MongoDB auto-creates databases when you insert data\n");
+print("1. 'show dbs' 모든 데이터베이스 나열");
+print("2. 'db' 현재 데이터베이스 표시");
+print("3. 'use databaseName' 데이터베이스 전환");
+print("4. 'db.stats()' 데이터베이스 통계 표시");
+print("5. 'show collections' 현재 데이터베이스의 모든 컬렉션 나열");
+print("6. MongoDB는 데이터를 삽입할 때 데이터베이스를 자동으로 생성합니다\n");

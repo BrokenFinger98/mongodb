@@ -1,45 +1,45 @@
 /**
  * Chapter 05: Indexes - Geospatial Index
  *
- * Learning objectives:
- * - Create 2dsphere index for spherical (Earth) queries
- * - Store location data in GeoJSON format
- * - Query nearby locations with $near
- * - Query locations within area with $geoWithin
- * - Calculate distances with $geoNear aggregation
+ * 학습 목표:
+ * - 구형(지구) 쿼리를 위한 2dsphere 인덱스 생성
+ * - GeoJSON 형식으로 위치 데이터 저장
+ * - $near로 근처 위치 쿼리
+ * - $geoWithin으로 영역 내 위치 쿼리
+ * - $geoNear 집계로 거리 계산
  */
 
-// Switch to learning database
+// learning 데이터베이스로 전환
 use learningdb;
 
-print("\n=== 1. GeoJSON Format ===");
+print("\n=== 1. GeoJSON 형식 ===");
 
-print("GeoJSON Point format:");
+print("GeoJSON Point 형식:");
 print("{");
 print("  type: 'Point',");
-print("  coordinates: [longitude, latitude]  // [경도, 위도] order is important!");
+print("  coordinates: [경도, 위도]  // [longitude, latitude] 순서가 중요함!");
 print("}");
 print("");
-print("Example: Seoul City Hall");
-print("  Longitude: 126.9780");
-print("  Latitude:  37.5665");
+print("예제: 서울 시청");
+print("  경도: 126.9780");
+print("  위도: 37.5665");
 
 
-print("\n=== 2. Prepare Test Data ===");
+print("\n=== 2. 테스트 데이터 준비 ===");
 
-// Drop and recreate places collection
+// places 컬렉션 삭제 및 재생성
 db.places.drop();
 
-print("\nInserting Seoul area cafes and restaurants...");
+print("\n서울 지역 카페와 레스토랑 삽입 중...");
 
 db.places.insertMany([
-  // Gangnam area
+  // 강남 지역
   {
     name: "스타벅스 강남점",
     category: "cafe",
     location: {
       type: "Point",
-      coordinates: [127.0276, 37.4979]  // Gangnam Station
+      coordinates: [127.0276, 37.4979]  // 강남역
     },
     rating: 4.2,
     priceRange: "$$"
@@ -65,7 +65,7 @@ db.places.insertMany([
     priceRange: "$$$"
   },
 
-  // Seoul Station area
+  // 서울역 지역
   {
     name: "커피빈 서울역점",
     category: "cafe",
@@ -87,13 +87,13 @@ db.places.insertMany([
     priceRange: "$"
   },
 
-  // City Hall area
+  // 시청 지역
   {
     name: "스타벅스 시청점",
     category: "cafe",
     location: {
       type: "Point",
-      coordinates: [126.9780, 37.5665]  // Seoul City Hall
+      coordinates: [126.9780, 37.5665]  // 서울 시청
     },
     rating: 4.1,
     priceRange: "$$"
@@ -109,7 +109,7 @@ db.places.insertMany([
     priceRange: "$$$"
   },
 
-  // Hongdae area
+  // 홍대 지역
   {
     name: "카페 홍대",
     category: "cafe",
@@ -131,7 +131,7 @@ db.places.insertMany([
     priceRange: "$$"
   },
 
-  // Jamsil area
+  // 잠실 지역
   {
     name: "롯데월드타워 카페",
     category: "cafe",
@@ -144,92 +144,92 @@ db.places.insertMany([
   }
 ]);
 
-print("Insert completed!");
-print(`Total places: ${db.places.countDocuments()}`);
+print("삽입 완료!");
+print(`전체 장소 수: ${db.places.countDocuments()}`);
 
-// Show sample document
-print("\nSample document:");
+// 샘플 문서 표시
+print("\n샘플 문서:");
 printjson(db.places.findOne());
 
 
-print("\n=== 3. Create 2dsphere Index ===");
+print("\n=== 3. 2dsphere 인덱스 생성 ===");
 
-// Create 2dsphere index on location field
+// location 필드에 2dsphere 인덱스 생성
 db.places.createIndex({ location: "2dsphere" }, { name: "location_2dsphere" });
 
-print("2dsphere index created on 'location' field");
+print("'location' 필드에 2dsphere 인덱스 생성됨");
 printjson(db.places.getIndexes().find(idx => idx.name === "location_2dsphere"));
 
 
-print("\n=== 4. Find Nearby Locations ($near) ===");
+print("\n=== 4. 근처 위치 찾기 ($near) ===");
 
-// Current location: Gangnam Station
+// 현재 위치: 강남역
 const gangnamStation = {
   type: "Point",
   coordinates: [127.0276, 37.4979]
 };
 
-print("\n1. Find places within 1km of Gangnam Station:");
-print("   Location: [127.0276, 37.4979]");
+print("\n1. 강남역에서 1km 이내의 장소 찾기:");
+print("   위치: [127.0276, 37.4979]");
 
 const nearbyPlaces = db.places.find({
   location: {
     $near: {
       $geometry: gangnamStation,
-      $maxDistance: 1000  // 1000 meters = 1km
+      $maxDistance: 1000  // 1000미터 = 1km
     }
   }
 });
 
-print(`   Results: ${nearbyPlaces.count()}`);
+print(`   결과: ${nearbyPlaces.count()}`);
 nearbyPlaces.forEach((place, idx) => {
   print(`   ${idx + 1}. ${place.name} (${place.category})`);
 });
 
-print("\nNote: $near returns results sorted by distance (nearest first)");
+print("\n참고: $near는 거리순으로 정렬된 결과를 반환함 (가장 가까운 것부터)");
 
 
-print("\n=== 5. Find Nearby with Min/Max Distance ===");
+print("\n=== 5. 최소/최대 거리로 근처 찾기 ===");
 
-// Current location: Seoul City Hall
+// 현재 위치: 서울 시청
 const seoulCityHall = {
   type: "Point",
   coordinates: [126.9780, 37.5665]
 };
 
-print("\n2. Find cafes 500m-2km from Seoul City Hall:");
+print("\n2. 서울 시청에서 500m-2km 거리의 카페 찾기:");
 const nearbyWithRange = db.places.find({
   location: {
     $near: {
       $geometry: seoulCityHall,
-      $minDistance: 500,   // minimum 500 meters
-      $maxDistance: 2000   // maximum 2 kilometers
+      $minDistance: 500,   // 최소 500미터
+      $maxDistance: 2000   // 최대 2킬로미터
     }
   },
   category: "cafe"
 });
 
-print(`   Results: ${nearbyWithRange.count()}`);
+print(`   결과: ${nearbyWithRange.count()}`);
 nearbyWithRange.forEach(place => {
   print(`   - ${place.name}`);
 });
 
 
-print("\n=== 6. Find Within Area ($geoWithin) ===");
+print("\n=== 6. 영역 내 찾기 ($geoWithin) ===");
 
-// Define rectangular area (polygon)
+// 직사각형 영역 정의 (폴리곤)
 const gangnamArea = {
   type: "Polygon",
   coordinates: [[
-    [127.020, 37.490],  // Bottom-left corner
-    [127.035, 37.490],  // Bottom-right corner
-    [127.035, 37.505],  // Top-right corner
-    [127.020, 37.505],  // Top-left corner
-    [127.020, 37.490]   // Close the polygon (same as first point)
+    [127.020, 37.490],  // 왼쪽 하단 모서리
+    [127.035, 37.490],  // 오른쪽 하단 모서리
+    [127.035, 37.505],  // 오른쪽 상단 모서리
+    [127.020, 37.505],  // 왼쪽 상단 모서리
+    [127.020, 37.490]   // 폴리곤 닫기 (첫 번째 지점과 동일)
   ]]
 };
 
-print("\n3. Find places within Gangnam rectangular area:");
+print("\n3. 강남 직사각형 영역 내의 장소 찾기:");
 const withinArea = db.places.find({
   location: {
     $geoWithin: {
@@ -238,22 +238,22 @@ const withinArea = db.places.find({
   }
 });
 
-print(`   Results: ${withinArea.count()}`);
+print(`   결과: ${withinArea.count()}`);
 withinArea.forEach(place => {
   print(`   - ${place.name} (${place.category})`);
 });
 
-print("\nNote: $geoWithin returns unordered results");
+print("\n참고: $geoWithin은 정렬되지 않은 결과를 반환함");
 
 
-print("\n=== 7. Find Within Circle ($geoWithin + $centerSphere) ===");
+print("\n=== 7. 원 내에서 찾기 ($geoWithin + $centerSphere) ===");
 
-// Center point and radius
-const centerPoint = [127.0276, 37.4979];  // Gangnam Station
+// 중심점과 반경
+const centerPoint = [127.0276, 37.4979];  // 강남역
 const radiusInKm = 2;
-const radiusInRadians = radiusInKm / 6378.1;  // Earth radius in km
+const radiusInRadians = radiusInKm / 6378.1;  // 지구 반경(km)
 
-print("\n4. Find places within 2km circle of Gangnam Station:");
+print("\n4. 강남역에서 2km 원 내의 장소 찾기:");
 const withinCircle = db.places.find({
   location: {
     $geoWithin: {
@@ -262,24 +262,24 @@ const withinCircle = db.places.find({
   }
 });
 
-print(`   Results: ${withinCircle.count()}`);
+print(`   결과: ${withinCircle.count()}`);
 withinCircle.forEach(place => {
   print(`   - ${place.name}`);
 });
 
 
-print("\n=== 8. Calculate Distance with $geoNear Aggregation ===");
+print("\n=== 8. $geoNear 집계로 거리 계산 ===");
 
-print("\n5. Find cafes near Gangnam Station with distance:");
+print("\n5. 강남역 근처 카페를 거리와 함께 찾기:");
 const geoNearResults = db.places.aggregate([
   {
     $geoNear: {
       near: gangnamStation,
-      distanceField: "distance",          // Field to store distance
+      distanceField: "distance",          // 거리를 저장할 필드
       maxDistance: 2000,                   // 2km
-      query: { category: "cafe" },         // Additional filter
-      spherical: true,                     // Use spherical calculation
-      distanceMultiplier: 1                // Distance in meters (default)
+      query: { category: "cafe" },         // 추가 필터
+      spherical: true,                     // 구형 계산 사용
+      distanceMultiplier: 1                // 미터 단위 거리 (기본값)
     }
   },
   {
@@ -293,7 +293,7 @@ const geoNearResults = db.places.aggregate([
   }
 ]);
 
-print("   Name                        Distance   Rating");
+print("   이름                        거리       평점");
 print("   ─────────────────────────── ──────────  ──────");
 geoNearResults.forEach(place => {
   const name = (place.name + " ".repeat(28)).substring(0, 28);
@@ -301,12 +301,12 @@ geoNearResults.forEach(place => {
   print(`   ${name} ${dist}  ${place.rating}`);
 });
 
-print("\nNote: $geoNear must be the FIRST stage in aggregation pipeline");
+print("\n참고: $geoNear는 집계 파이프라인에서 첫 번째 단계여야 함");
 
 
-print("\n=== 9. Combine with Other Queries ===");
+print("\n=== 9. 다른 쿼리와 결합 ===");
 
-print("\n6. Find highly-rated (>= 4.0) cafes within 1.5km:");
+print("\n6. 1.5km 이내의 평점 높은(>= 4.0) 카페 찾기:");
 const filteredGeoQuery = db.places.aggregate([
   {
     $geoNear: {
@@ -329,7 +329,7 @@ const filteredGeoQuery = db.places.aggregate([
     }
   },
   {
-    $sort: { rating: -1 }  // Sort by rating
+    $sort: { rating: -1 }  // 평점으로 정렬
   }
 ]);
 
@@ -338,15 +338,15 @@ filteredGeoQuery.forEach(place => {
 });
 
 
-print("\n=== 10. Compound Index with 2dsphere ===");
+print("\n=== 10. 2dsphere와 복합 인덱스 ===");
 
-// Create compound index: category + location
+// 복합 인덱스 생성: category + location
 db.places.createIndex({ category: 1, location: "2dsphere" }, { name: "category_location" });
 
-print("\nCompound index created: { category: 1, location: '2dsphere' }");
+print("\n복합 인덱스 생성됨: { category: 1, location: '2dsphere' }");
 
-// Query using compound index
-print("\n7. Find restaurants near Seoul City Hall (using compound index):");
+// 복합 인덱스를 사용한 쿼리
+print("\n7. 서울 시청 근처 레스토랑 찾기 (복합 인덱스 사용):");
 const compoundGeoQuery = db.places.find({
   category: "restaurant",
   location: {
@@ -357,8 +357,8 @@ const compoundGeoQuery = db.places.find({
   }
 }).explain("executionStats");
 
-print(`   Index Used: ${compoundGeoQuery.executionStats.executionStages.inputStage.indexName}`);
-print(`   Results: ${db.places.find({
+print(`   사용된 인덱스: ${compoundGeoQuery.executionStats.executionStages.inputStage.indexName}`);
+print(`   결과: ${db.places.find({
   category: "restaurant",
   location: {
     $near: {
@@ -369,9 +369,9 @@ print(`   Results: ${db.places.find({
 }).count()}`);
 
 
-print("\n=== 11. Store and Query Routes (LineString) ===");
+print("\n=== 11. 경로 저장 및 쿼리 (LineString) ===");
 
-// Create routes collection
+// routes 컬렉션 생성
 db.routes.drop();
 
 db.routes.insertOne({
@@ -379,18 +379,18 @@ db.routes.insertOne({
   route: {
     type: "LineString",
     coordinates: [
-      [126.9780, 37.5665],  // Seoul City Hall
-      [126.9850, 37.5700],  // Point 1
-      [127.0000, 37.5750],  // Point 2
-      [127.0276, 37.4979]   // Gangnam Station
+      [126.9780, 37.5665],  // 서울 시청
+      [126.9850, 37.5700],  // 지점 1
+      [127.0000, 37.5750],  // 지점 2
+      [127.0276, 37.4979]   // 강남역
     ]
   }
 });
 
-// Create 2dsphere index on route
+// route에 2dsphere 인덱스 생성
 db.routes.createIndex({ route: "2dsphere" });
 
-print("\n8. Find routes intersecting with area:");
+print("\n8. 영역과 교차하는 경로 찾기:");
 const intersectQuery = db.routes.find({
   route: {
     $geoIntersects: {
@@ -399,16 +399,16 @@ const intersectQuery = db.routes.find({
   }
 });
 
-print(`   Results: ${intersectQuery.count()}`);
+print(`   결과: ${intersectQuery.count()}`);
 intersectQuery.forEach(route => {
   print(`   - ${route.name}`);
 });
 
 
-print("\n=== 12. Performance Comparison ===");
+print("\n=== 12. 성능 비교 ===");
 
-// Insert more data for performance test
-print("\nInserting 1,000 random locations for performance test...");
+// 성능 테스트를 위한 추가 데이터 삽입
+print("\n성능 테스트를 위해 1,000개의 랜덤 위치 삽입 중...");
 
 const randomPlaces = [];
 for (let i = 1; i <= 1000; i++) {
@@ -418,8 +418,8 @@ for (let i = 1; i <= 1000; i++) {
     location: {
       type: "Point",
       coordinates: [
-        126.8 + Math.random() * 0.5,  // Longitude: 126.8 - 127.3
-        37.4 + Math.random() * 0.3     // Latitude: 37.4 - 37.7
+        126.8 + Math.random() * 0.5,  // 경도: 126.8 - 127.3
+        37.4 + Math.random() * 0.3     // 위도: 37.4 - 37.7
       ]
     }
   });
@@ -433,8 +433,8 @@ if (randomPlaces.length > 0) {
   db.places.insertMany(randomPlaces);
 }
 
-// Test query performance
-print("\n9. Query 1000+ places within 5km:");
+// 쿼리 성능 테스트
+print("\n9. 5km 이내의 1000개 이상의 장소 쿼리:");
 const perfTest = db.places.find({
   location: {
     $near: {
@@ -444,47 +444,47 @@ const perfTest = db.places.find({
   }
 }).explain("executionStats");
 
-print(`   Stage: ${perfTest.executionStats.executionStages.stage}`);
-print(`   Execution Time: ${perfTest.executionStats.executionTimeMillis}ms`);
-print(`   Results: ${perfTest.executionStats.nReturned}`);
+print(`   단계: ${perfTest.executionStats.executionStages.stage}`);
+print(`   실행 시간: ${perfTest.executionStats.executionTimeMillis}ms`);
+print(`   결과: ${perfTest.executionStats.nReturned}`);
 
 
-print("\n=== 13. Best Practices ===");
+print("\n=== 13. 모범 사례 ===");
 
-print("\n1. Use GeoJSON format for location data");
-print("2. Coordinates order: [longitude, latitude] (NOT lat, lng)");
-print("3. Create 2dsphere index for spherical queries");
-print("4. Use $near for proximity queries (sorted by distance)");
-print("5. Use $geoWithin for area queries (unsorted)");
-print("6. Use $geoNear aggregation to get distance values");
-print("7. Combine with compound indexes for filtered geo queries");
-print("8. Distances are in meters by default");
-print("9. Always specify spherical: true in $geoNear");
+print("\n1. 위치 데이터에는 GeoJSON 형식 사용");
+print("2. 좌표 순서: [경도, 위도] (위도, 경도가 아님)");
+print("3. 구형 쿼리를 위해 2dsphere 인덱스 생성");
+print("4. 근접 쿼리에는 $near 사용 (거리순 정렬)");
+print("5. 영역 쿼리에는 $geoWithin 사용 (정렬 안됨)");
+print("6. 거리 값을 얻으려면 $geoNear 집계 사용");
+print("7. 필터링된 지오 쿼리를 위해 복합 인덱스와 결합");
+print("8. 거리는 기본적으로 미터 단위");
+print("9. $geoNear에서 항상 spherical: true 지정");
 
 
-print("\n=== 14. Common Mistakes ===");
+print("\n=== 14. 흔한 실수 ===");
 
-print("\nCommon mistake: Wrong coordinate order");
-print("  ✗ coordinates: [latitude, longitude]   // WRONG");
-print("  ✓ coordinates: [longitude, latitude]   // CORRECT");
+print("\n흔한 실수: 잘못된 좌표 순서");
+print("  ✗ coordinates: [위도, 경도]   // 잘못됨");
+print("  ✓ coordinates: [경도, 위도]   // 올바름");
 print("");
-print("Common mistake: Forgetting to close polygon");
-print("  ✗ [[point1], [point2], [point3]]       // WRONG");
-print("  ✓ [[point1], [point2], [point3], [point1]] // CORRECT (close polygon)");
+print("흔한 실수: 폴리곤 닫기 잊어버림");
+print("  ✗ [[point1], [point2], [point3]]       // 잘못됨");
+print("  ✓ [[point1], [point2], [point3], [point1]] // 올바름 (폴리곤 닫기)");
 
 
-print("\n=== Summary ===");
-print("1. 2dsphere index for spherical (Earth) geometry queries");
-print("2. Store locations in GeoJSON format");
-print("3. $near: Find nearby locations (sorted by distance)");
-print("4. $geoWithin: Find locations within area");
-print("5. $geoNear: Aggregation with distance calculation");
-print("6. Coordinates order: [longitude, latitude]");
-print("7. Can combine with compound indexes");
-print("8. Supports Point, LineString, Polygon geometries");
+print("\n=== 요약 ===");
+print("1. 구형(지구) 기하학 쿼리를 위한 2dsphere 인덱스");
+print("2. GeoJSON 형식으로 위치 저장");
+print("3. $near: 근처 위치 찾기 (거리순 정렬)");
+print("4. $geoWithin: 영역 내 위치 찾기");
+print("5. $geoNear: 거리 계산을 포함한 집계");
+print("6. 좌표 순서: [경도, 위도]");
+print("7. 복합 인덱스와 결합 가능");
+print("8. Point, LineString, Polygon 기하학 지원");
 
 
-print("\n=== Cleanup (Optional) ===");
-print("To clean up test data, run:");
+print("\n=== 정리 (선택사항) ===");
+print("테스트 데이터를 정리하려면 실행:");
 print("  db.places.drop();");
 print("  db.routes.drop();");
