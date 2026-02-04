@@ -1,0 +1,121 @@
+version: '3.8'
+
+services:
+  # Config Server Replica Set
+  config-server1:
+    image: mongo:7.0
+    container_name: config-server1
+    hostname: config-server1
+    ports:
+      - "27119:27017"
+    command: mongod --configsvr --replSet configReplSet --bind_ip_all --port 27017
+    volumes:
+      - config-server1-data:/data/db
+    networks:
+      - mongo-sharding
+
+  config-server2:
+    image: mongo:7.0
+    container_name: config-server2
+    hostname: config-server2
+    ports:
+      - "27120:27017"
+    command: mongod --configsvr --replSet configReplSet --bind_ip_all --port 27017
+    volumes:
+      - config-server2-data:/data/db
+    networks:
+      - mongo-sharding
+
+  config-server3:
+    image: mongo:7.0
+    container_name: config-server3
+    hostname: config-server3
+    ports:
+      - "27121:27017"
+    command: mongod --configsvr --replSet configReplSet --bind_ip_all --port 27017
+    volumes:
+      - config-server3-data:/data/db
+    networks:
+      - mongo-sharding
+
+  # Shard 1 Replica Set
+  shard1-server1:
+    image: mongo:7.0
+    container_name: shard1-server1
+    hostname: shard1-server1
+    ports:
+      - "27217:27017"
+    command: mongod --shardsvr --replSet shard1ReplSet --bind_ip_all --port 27017
+    volumes:
+      - shard1-server1-data:/data/db
+    networks:
+      - mongo-sharding
+
+  shard1-server2:
+    image: mongo:7.0
+    container_name: shard1-server2
+    hostname: shard1-server2
+    ports:
+      - "27218:27017"
+    command: mongod --shardsvr --replSet shard1ReplSet --bind_ip_all --port 27017
+    volumes:
+      - shard1-server2-data:/data/db
+    networks:
+      - mongo-sharding
+
+  # Shard 2 Replica Set
+  shard2-server1:
+    image: mongo:7.0
+    container_name: shard2-server1
+    hostname: shard2-server1
+    ports:
+      - "27317:27017"
+    command: mongod --shardsvr --replSet shard2ReplSet --bind_ip_all --port 27017
+    volumes:
+      - shard2-server1-data:/data/db
+    networks:
+      - mongo-sharding
+
+  shard2-server2:
+    image: mongo:7.0
+    container_name: shard2-server2
+    hostname: shard2-server2
+    ports:
+      - "27318:27017"
+    command: mongod --shardsvr --replSet shard2ReplSet --bind_ip_all --port 27017
+    volumes:
+      - shard2-server2-data:/data/db
+    networks:
+      - mongo-sharding
+
+  # Mongos Router
+  mongos:
+    image: mongo:7.0
+    container_name: mongos-router
+    hostname: mongos
+    ports:
+      - "27017:27017"
+    command: mongos --configdb configReplSet/config-server1:27017,config-server2:27017,config-server3:27017 --bind_ip_all --port 27017
+    depends_on:
+      - config-server1
+      - config-server2
+      - config-server3
+      - shard1-server1
+      - shard1-server2
+      - shard2-server1
+      - shard2-server2
+    networks:
+      - mongo-sharding
+
+volumes:
+  config-server1-data:
+  config-server2-data:
+  config-server3-data:
+  shard1-server1-data:
+  shard1-server2-data:
+  shard2-server1-data:
+  shard2-server2-data:
+
+networks:
+  mongo-sharding:
+    driver: bridge

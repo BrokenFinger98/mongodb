@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  mongo-primary:
+    image: mongo:7.0
+    container_name: mongo-primary
+    hostname: mongo-primary
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongo-primary-data:/data/db
+      - ./keyfile:/data/keyfile
+      - ./init-replica.sh:/docker-entrypoint-initdb.d/init-replica.sh
+    command: >
+      bash -c "
+        chmod 400 /data/keyfile &&
+        chown 999:999 /data/keyfile &&
+        exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all
+      "
+    networks:
+      - mongo-cluster
+
+  mongo-secondary1:
+    image: mongo:7.0
+    container_name: mongo-secondary1
+    hostname: mongo-secondary1
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongo-secondary1-data:/data/db
+      - ./keyfile:/data/keyfile
+    command: >
+      bash -c "
+        chmod 400 /data/keyfile &&
+        chown 999:999 /data/keyfile &&
+        exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all
+      "
+    depends_on:
+      - mongo-primary
+    networks:
+      - mongo-cluster
+
+  mongo-secondary2:
+    image: mongo:7.0
+    container_name: mongo-secondary2
+    hostname: mongo-secondary2
+    ports:
+      - "27019:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongo-secondary2-data:/data/db
+      - ./keyfile:/data/keyfile
+    command: >
+      bash -c "
+        chmod 400 /data/keyfile &&
+        chown 999:999 /data/keyfile &&
+        exec mongod --replSet rs0 --keyFile /data/keyfile --bind_ip_all
+      "
+    depends_on:
+      - mongo-primary
+    networks:
+      - mongo-cluster
+
+volumes:
+  mongo-primary-data:
+  mongo-secondary1-data:
+  mongo-secondary2-data:
+
+networks:
+  mongo-cluster:
+    driver: bridge

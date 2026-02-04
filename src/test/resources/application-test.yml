@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: mongodb-learning-test
+  data:
+    mongodb:
+      # Embedded MongoDB configuration
+      host: localhost
+      port: 0
+      database: testdb
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.2
+
+logging:
+  level:
+    org.springframework.data.mongodb: INFO
+    de.flapdoodle.embed.mongo: WARN
