@@ -22,6 +22,29 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+| Spring 실습 | `src/.../practice/chapter12/` | TDD skeleton (직접 구현) |
+| Spring 테스트 | `src/.../practice/chapter12/MonitoringPracticeTest.java` | 통과시켜야 할 테스트 |
+| Spring 정답 | `src/.../practice/chapter12/MonitoringSolution.java` | 정답 코드 |
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+5. (선택) Spring 실습: `src/.../practice/chapter12/` 테스트 통과시키기
+
+---
+
 ## RDB 경험자를 위한 비교
 
 MongoDB의 모니터링과 성능 튜닝은 RDB의 개념과 매우 유사합니다.
@@ -1266,18 +1289,18 @@ public class MonitoringController {
 
 ## 실습 코드
 
-> 이 챕터의 코드는 `mongosh-scripts/06-admin/`에 위치합니다.
+> 이 챕터의 코드는 `chapters/12-monitoring/examples/mongosh/`에 위치합니다.
 
 ### 예제 코드
 
 | 파일 | 위치 | 설명 |
 |------|------|------|
-| `01-explain-analysis.js` | `mongosh-scripts/06-admin/` | explain() 모드별 분석 실습 |
-| `02-profiler-setup.js` | `mongosh-scripts/06-admin/` | Profiler 활성화 및 Slow Query 분석 |
-| `03-server-status.js` | `mongosh-scripts/06-admin/` | serverStatus() 주요 메트릭 조회 |
-| `04-index-optimization.js` | `mongosh-scripts/06-admin/` | 인덱스 사용 통계 및 최적화 |
-| `05-covering-index.js` | `mongosh-scripts/06-admin/` | 커버링 인덱스 실습 |
-| `06-performance-scenarios.js` | `mongosh-scripts/06-admin/` | 실전 성능 튜닝 시나리오 |
+| `01-explain-analysis.js` | `chapters/12-monitoring/examples/mongosh/` | explain() 모드별 분석 실습 |
+| `02-profiler-setup.js` | `chapters/12-monitoring/examples/mongosh/` | Profiler 활성화 및 Slow Query 분석 |
+| `03-server-status.js` | `chapters/12-monitoring/examples/mongosh/` | serverStatus() 주요 메트릭 조회 |
+| `04-index-optimization.js` | `chapters/12-monitoring/examples/mongosh/` | 인덱스 사용 통계 및 최적화 |
+| `05-covering-index.js` | `chapters/12-monitoring/examples/mongosh/` | 커버링 인덱스 실습 |
+| `06-performance-scenarios.js` | `chapters/12-monitoring/examples/mongosh/` | 실전 성능 튜닝 시나리오 |
 
 ### Spring Boot 예제
 

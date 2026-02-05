@@ -11,6 +11,16 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+
+---
+
 ## 핵심 개념
 
 ### 1. NoSQL의 등장 배경
@@ -364,6 +374,41 @@ Connection String: mongodb://admin:admin123@localhost:27017
 3. Documents 탭에서 데이터 확인
 4. Filter 입력: `{ age: { $gte: 30 } }`
 5. Schema 탭에서 필드 분석 결과 확인
+
+---
+
+## 실습 문제
+
+이 챕터의 mongosh 실습 문제와 솔루션은 다음 위치에 있습니다:
+
+### 문제
+
+1. **01-environment-check.js** - MongoDB 환경 확인
+   - 파일: `problems/mongosh/01-environment-check.js`
+   - 목표: MongoDB 버전, 데이터베이스 목록, 컬렉션 확인
+
+2. **02-database-setup.js** - 학습용 데이터베이스 생성
+   - 파일: `problems/mongosh/02-database-setup.js`
+   - 목표: learning DB 생성 및 첫 문서 삽입
+
+### 솔루션
+
+1. **01-environment-check.js** - 솔루션
+   - 파일: `solutions/mongosh/01-environment-check.js`
+   - MongoDB 버전 확인, DB 나열, 연결 정보 조회
+
+2. **02-database-setup.js** - 솔루션
+   - 파일: `solutions/mongosh/02-database-setup.js`
+   - insertOne(), insertMany() 사용법, _id 자동 생성
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
 
 ---
 

@@ -22,6 +22,24 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| Spring 실습 | `src/.../practice/chapter08/` | TDD skeleton |
+| Spring 테스트 | `src/.../practice/chapter08/*Test.java` | 통과시켜야 할 테스트 |
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. Spring TDD 테스트 코드 확인
+3. 테스트를 통과시키는 코드 작성
+4. 실전 시나리오 구현해보기
+
+---
+
 ## 핵심 개념
 
 ### 1. MongoRepository: 쿼리 메서드

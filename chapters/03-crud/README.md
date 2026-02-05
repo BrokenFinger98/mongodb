@@ -20,6 +20,19 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+| Spring 실습 | `src/.../practice/chapter03/` | TDD skeleton (직접 구현) |
+| Spring 테스트 | `src/.../practice/chapter03/CrudPracticeTest.java` | 통과시켜야 할 테스트 |
+| Spring 정답 | `src/.../practice/chapter03/CrudSolution.java` | 정답 코드 |
+
+---
+
 ## 핵심 개념
 
 ### 1. Create: 문서 삽입
@@ -463,53 +476,13 @@ sequenceDiagram
 
 ---
 
-## 실습 코드
+## 학습 순서
 
-> 이 챕터의 코드는 아래 두 위치에 있습니다.
-
-### mongosh 스크립트
-
-**위치**: `/Users/yu-sun00/Desktop/mongodb/mongosh-scripts/02-crud/`
-
-| 파일 | 설명 |
-|------|------|
-| `01-insert-examples.js` | insertOne/insertMany 예제 |
-| `02-find-examples.js` | find/findOne 및 cursor 예제 |
-| `03-update-examples.js` | updateOne/updateMany 및 Update Operators |
-| `04-delete-examples.js` | deleteOne/deleteMany 예제 |
-| `05-practice.js` | 종합 실습 문제 |
-
-**실행 방법**
-
-```bash
-# MongoDB 컨테이너 접속
-docker exec -it mongodb-learning mongosh -u admin -p admin123 --authenticationDatabase admin
-
-# 스크립트 로드 및 실행
-load('/scripts/02-crud/01-insert-examples.js')
-```
-
-### Spring Boot 코드
-
-**위치**: `/Users/yu-sun00/Desktop/mongodb/src/main/java/com/example/mongolearning/`
-
-| 파일 | 위치 | 설명 |
-|------|------|------|
-| `Product.java` | `document/` | Product Document 클래스 |
-| `ProductRepository.java` | `repository/` | MongoRepository 인터페이스 |
-| `ProductService.java` | `service/` | CRUD 비즈니스 로직 |
-| `ProductController.java` | `controller/` | REST API (선택) |
-| `ProductRepositoryTest.java` | `test/java/.../repository/` | Repository 테스트 |
-
-**실행 방법**
-
-```bash
-# 애플리케이션 실행
-./gradlew bootRun
-
-# 테스트 실행
-./gradlew test --tests ProductRepositoryTest
-```
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+5. (선택) Spring 실습: `src/.../practice/chapter03/` 테스트 통과시키기
 
 ---
 

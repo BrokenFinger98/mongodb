@@ -20,6 +20,28 @@
 > - [Chapter 04: Query Operators & Projection](../04-query-operators/README.md)
 > - [Chapter 05: 인덱스](../05-indexes/README.md)
 
+
+---
+
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+| Spring 실습 | `src/.../practice/chapter06/` | TDD skeleton |
+| Spring 테스트 | `src/.../practice/chapter06/*Test.java` | 통과시켜야 할 테스트 |
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+5. Spring TDD 테스트 통과시키기
 ---
 
 ## RDB 경험자를 위한 비교
@@ -1392,20 +1414,20 @@ public List<CustomerGradeDto> getCustomerGrades() {
 
 ## 실습 코드
 
-> 이 챕터의 코드는 `mongosh-scripts/05-aggregation/`에 위치합니다.
+> 이 챕터의 코드는 `examples/mongosh/`에 위치합니다.
 
 ### 예제 코드
 
 | 파일 | 위치 | 설명 |
 |------|------|------|
-| `01-basic-stages.js` | `mongosh-scripts/05-aggregation/` | $match, $group, $sort 기본 예제 |
-| `02-project-addfields.js` | `mongosh-scripts/05-aggregation/` | $project, $addFields 필드 변환 |
-| `03-lookup-join.js` | `mongosh-scripts/05-aggregation/` | $lookup으로 컬렉션 조인 |
-| `04-unwind-arrays.js` | `mongosh-scripts/05-aggregation/` | $unwind 배열 전개 |
-| `05-bucket-grouping.js` | `mongosh-scripts/05-aggregation/` | $bucket, $bucketAuto 범위 그룹화 |
-| `06-expressions.js` | `mongosh-scripts/05-aggregation/` | $cond, $switch, $ifNull 표현식 |
-| `07-business-scenarios.js` | `mongosh-scripts/05-aggregation/` | 실전 비즈니스 시나리오 |
-| `08-optimization.js` | `mongosh-scripts/05-aggregation/` | Pipeline 최적화 기법 |
+| `01-basic-stages.js` | `examples/mongosh/` | $match, $group, $sort 기본 예제 |
+| `02-project-addfields.js` | `examples/mongosh/` | $project, $addFields 필드 변환 |
+| `03-lookup-join.js` | `examples/mongosh/` | $lookup으로 컬렉션 조인 |
+| `04-unwind-arrays.js` | `examples/mongosh/` | $unwind 배열 전개 |
+| `05-bucket-grouping.js` | `examples/mongosh/` | $bucket, $bucketAuto 범위 그룹화 |
+| `06-expressions.js` | `examples/mongosh/` | $cond, $switch, $ifNull 표현식 |
+| `07-business-scenarios.js` | `examples/mongosh/` | 실전 비즈니스 시나리오 |
+| `08-optimization.js` | `examples/mongosh/` | Pipeline 최적화 기법 |
 
 ### Spring Data MongoDB
 

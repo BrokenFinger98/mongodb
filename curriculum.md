@@ -34,36 +34,31 @@ mongodb-learning/
 │   ├── docker-compose.yml           # 단일 MongoDB 인스턴스
 │   ├── docker-compose.replica.yml   # Replica Set (3 nodes)
 │   └── docker-compose.sharding.yml  # Sharding 클러스터
-├── mongosh-scripts/                 # mongosh 학습용 스크립트
-│   ├── 01-basics/
-│   ├── 02-crud/
-│   ├── 03-queries/
-│   ├── 04-indexes/
-│   ├── 05-aggregation/
-│   └── 06-admin/
+├── chapters/                        # 챕터별 학습 자료 (12개)
+│   └── 03-crud/                     # (예시: Chapter 03)
+│       ├── README.md                # 개념 설명
+│       ├── examples/mongosh/        # 예시 코드 (참고용)
+│       ├── problems/mongosh/        # 문제 (직접 풀기, TODO + 힌트)
+│       └── solutions/mongosh/       # 정답
 ├── src/
 │   ├── main/
-│   │   ├── java/com/learning/mongodb/
-│   │   │   ├── MongodbLearningApplication.java
+│   │   ├── java/com/example/mongolearning/
+│   │   │   ├── MongoLearningApplication.java
 │   │   │   ├── config/              # MongoDB 설정
-│   │   │   ├── document/            # Document 클래스 (Entity 대응)
+│   │   │   ├── document/            # Document 클래스 (@Document)
 │   │   │   ├── repository/          # MongoRepository 인터페이스
 │   │   │   ├── service/             # 비즈니스 로직
-│   │   │   └── controller/          # REST API
+│   │   │   └── practice/            # TDD 실습
+│   │   │       └── chapter03/       # (예시: Chapter 03)
+│   │   │           ├── CrudPractice.java    # skeleton (직접 구현)
+│   │   │           └── CrudSolution.java    # 정답
 │   │   └── resources/
 │   │       ├── application.yml
-│   │       └── application-replica.yml
-│   └── test/
-│       └── java/com/learning/mongodb/
-│           ├── repository/          # Repository 테스트
-│           └── integration/         # 통합 테스트
-├── chapters/                        # 챕터별 학습 자료
-│   ├── 01-introduction/
-│   │   ├── README.md
-│   │   └── exercises/
-│   ├── 02-document-model/
-│   ├── ...
-│   └── 12-monitoring/
+│   │       └── application-test.yml
+│   └── test/java/com/example/mongolearning/
+│       └── practice/
+│           └── chapter03/
+│               └── CrudPracticeTest.java    # TDD 테스트
 ├── build.gradle
 └── settings.gradle
 ```
@@ -73,10 +68,12 @@ mongodb-learning/
 | 디렉토리 | 용도 |
 |----------|------|
 | `docker/` | MongoDB 환경 구성 (단일, Replica Set, Sharding) |
-| `mongosh-scripts/` | mongosh 명령어 학습용 JavaScript 스크립트 |
-| `src/main/java/.../document/` | MongoDB Document 클래스 (@Document) |
-| `src/main/java/.../repository/` | MongoRepository 인터페이스 |
-| `src/test/java/` | 테스트 코드 (Testcontainers 활용) |
+| `chapters/XX/examples/mongosh/` | mongosh 예시 코드 (챕터별) |
+| `chapters/XX/problems/mongosh/` | mongosh 문제 (TODO + 힌트 제공) |
+| `chapters/XX/solutions/mongosh/` | mongosh 정답 코드 |
+| `src/.../practice/chapterXX/` | Spring TDD 실습 (skeleton + solution) |
+| `src/.../document/` | MongoDB Document 클래스 (@Document) |
+| `src/.../repository/` | MongoRepository 인터페이스 |
 | `chapters/` | 챕터별 이론 설명과 실습 가이드 |
 
 ---
@@ -157,16 +154,16 @@ flowchart TB
 |------|------|----------|----------|--------|----------|----------|
 | 01 | MongoDB 소개 및 환경 설정 | NoSQL 개념, Docker, mongosh 설치 | - | simple | Shell | `chapters/01-introduction/` |
 | 02 | Document Model과 BSON | Document 구조, BSON 타입, RDB 비교 | 01 | simple | Shell | `chapters/02-document-model/` |
-| 03 | CRUD Operations | insertOne/Many, find, update, delete | 02 | simple | Both | `mongosh-scripts/02-crud/`, `src/.../repository/` |
-| 04 | Query Operators & Projection | $eq, $gt, $in, $and, $or, projection | 03 | medium | Shell | `mongosh-scripts/03-queries/` |
-| 05 | 인덱스 | B-tree, Compound, Text, Geospatial, TTL | 03 | medium | Both | `mongosh-scripts/04-indexes/` |
-| 06 | Aggregation Framework | $match, $group, $lookup, $unwind, pipeline | 04, 05 | complex | Both | `mongosh-scripts/05-aggregation/` |
-| 07 | 스키마 설계 패턴 | Embedding vs Referencing, 패턴들 | 06 | complex | Both | `chapters/07-schema-design/` |
-| 08 | Spring Data MongoDB 심화 | Repository, MongoTemplate, Criteria | 03, 07 | medium | Spring | `src/main/java/.../` |
-| 09 | 트랜잭션과 Write Concern | Multi-doc 트랜잭션, Write/Read Concern | 08 | medium | Both | `src/.../service/` |
-| 10 | Replica Set 구성 및 운영 | Primary/Secondary, Election, Failover | 09 | complex | Shell + Docker | `docker/docker-compose.replica.yml` |
-| 11 | 샤딩 기초 | Shard Key, Chunk, Balancer, Hashed vs Range | 10 | complex | Shell + Docker | `docker/docker-compose.sharding.yml` |
-| 12 | 모니터링과 성능 튜닝 | explain, profiler, Atlas, slow query | 10, 11 | complex | Both | `mongosh-scripts/06-admin/` |
+| 03 | CRUD Operations | insertOne/Many, find, update, delete | 02 | simple | Both | `chapters/03-crud/`, `src/.../practice/chapter03/` |
+| 04 | Query Operators & Projection | $eq, $gt, $in, $and, $or, projection | 03 | medium | Shell | `chapters/04-query-operators/` |
+| 05 | 인덱스 | B-tree, Compound, Text, Geospatial, TTL | 03 | medium | Both | `chapters/05-indexes/`, `src/.../practice/chapter05/` |
+| 06 | Aggregation Framework | $match, $group, $lookup, $unwind, pipeline | 04, 05 | complex | Both | `chapters/06-aggregation/`, `src/.../practice/chapter06/` |
+| 07 | 스키마 설계 패턴 | Embedding vs Referencing, 패턴들 | 06 | complex | Both | `chapters/07-schema-design/`, `src/.../practice/chapter07/` |
+| 08 | Spring Data MongoDB 심화 | Repository, MongoTemplate, Criteria | 03, 07 | medium | Spring | `src/.../practice/chapter08/` |
+| 09 | 트랜잭션과 Write Concern | Multi-doc 트랜잭션, Write/Read Concern | 08 | medium | Both | `chapters/09-transactions/`, `src/.../practice/chapter09/` |
+| 10 | Replica Set 구성 및 운영 | Primary/Secondary, Election, Failover | 09 | complex | Shell + Docker | `chapters/10-replica-set/`, `docker/docker-compose.replica.yml` |
+| 11 | 샤딩 기초 | Shard Key, Chunk, Balancer, Hashed vs Range | 10 | complex | Shell + Docker | `chapters/11-sharding/`, `docker/docker-compose.sharding.yml` |
+| 12 | 모니터링과 성능 튜닝 | explain, profiler, Atlas, slow query | 10, 11 | complex | Both | `chapters/12-monitoring/`, `src/.../practice/chapter12/` |
 
 ---
 
@@ -600,7 +597,7 @@ spring:
 
 | 코드 유형 | 위치 | 설명 |
 |----------|------|------|
-| mongosh 스크립트 | `mongosh-scripts/{nn}-{topic}/` | Shell 학습용 .js 파일 |
+| mongosh 스크립트 | `chapters/{nn}-{topic}/examples,problems,solutions/mongosh/` | Shell 학습용 .js 파일 |
 | Document 클래스 | `src/main/java/.../document/` | @Document 엔티티 |
 | Repository | `src/main/java/.../repository/` | MongoRepository 인터페이스 |
 | 서비스 | `src/main/java/.../service/` | 비즈니스 로직, 트랜잭션 |
@@ -612,8 +609,9 @@ spring:
 
 ```
 # mongosh 스크립트
-mongosh-scripts/02-crud/01-insert-examples.js
-mongosh-scripts/02-crud/02-find-examples.js
+chapters/03-crud/examples/mongosh/01-insert-examples.js
+chapters/03-crud/problems/mongosh/01-insert-challenge.js
+chapters/03-crud/solutions/mongosh/01-insert-solution.js
 
 # Document 클래스
 document/Product.java

@@ -15,7 +15,17 @@
 ## 선수 지식
 
 > 이 챕터를 시작하기 전에 다음 챕터를 완료하세요.
-> - [Chapter 01: MongoDB 소개 및 환경 설정](../01-mongodb-introduction/README.md)
+> - [Chapter 01: MongoDB 소개 및 환경 설정](../01-introduction/README.md)
+
+---
+
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
 
 ---
 
@@ -594,8 +604,6 @@ doc._id.getTimestamp()  // ISODate("2024-02-01T10:15:00.000Z")
 
 ## 실습 가이드
 
-> 이 챕터의 실습 코드는 `mongosh-scripts/02-document-model/`에 위치합니다.
-
 ### 실습 환경 준비
 
 ```bash
@@ -911,6 +919,49 @@ db.countries.findOne({ _id: "KR" })
 
 ---
 
+## 실습 문제
+
+이 챕터의 mongosh 실습 문제와 솔루션은 다음 위치에 있습니다:
+
+### 문제
+
+1. **01-bson-types.js** - BSON 타입 활용
+   - 파일: `problems/mongosh/01-bson-types.js`
+   - 목표: 다양한 BSON 타입을 포함하는 상품 Document 작성
+
+2. **02-nested-document.js** - 중첩 Document 설계
+   - 파일: `problems/mongosh/02-nested-document.js`
+   - 목표: 사용자 프로필의 중첩 구조 설계
+
+3. **03-schema-validation.js** - Schema Validation 적용
+   - 파일: `problems/mongosh/03-schema-validation.js`
+   - 목표: JSON Schema로 주문 컬렉션 검증
+
+### 솔루션
+
+1. **01-bson-types.js** - BSON 타입 해답
+   - 파일: `solutions/mongosh/01-bson-types.js`
+   - 금융 데이터(Decimal128), 날짜, 배열, 중첩 구조
+
+2. **02-nested-document.js** - 중첩 Document 해답
+   - 파일: `solutions/mongosh/02-nested-document.js`
+   - 주소, 취미, 연락처를 중첩한 사용자 프로필
+
+3. **03-schema-validation.js** - Schema Validation 해답
+   - 파일: `solutions/mongosh/03-schema-validation.js`
+   - 주문 스키마 검증 및 테스트 케이스
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+
+---
+
 ## 확인 문제
 
 다음 질문에 답해보세요. (답변은 실습을 통해 직접 확인하세요)
@@ -1101,4 +1152,4 @@ db.users.insertOne({
 - 이번 챕터에서 학습한 Document 구조를 복습하세요
 - RDB의 INSERT/SELECT/UPDATE/DELETE 문법과 비교하면서 학습하세요
 
-→ [Chapter 03: CRUD Operations](../03-crud-operations/README.md)
+→ [Chapter 03: CRUD Operations](../03-crud/README.md)

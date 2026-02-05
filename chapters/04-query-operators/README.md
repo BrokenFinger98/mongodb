@@ -18,6 +18,16 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+
+---
+
 ## 핵심 개념
 
 ### 1. Comparison Operators (비교 연산자)
@@ -383,107 +393,12 @@ graph LR
 
 ---
 
-## 실습 코드
+## 학습 순서
 
-> 이 챕터의 코드는 `mongosh-scripts/03-queries/`에 위치합니다.
-
-### 실습 스크립트
-
-| 파일 | 설명 |
-|------|------|
-| `01-comparison-operators.js` | 비교 연산자 예제 |
-| `02-logical-operators.js` | 논리 연산자 예제 |
-| `03-element-array-operators.js` | Element/Array 연산자 예제 |
-| `04-projection-examples.js` | Projection 다양한 예제 |
-| `05-sort-limit-skip.js` | 정렬 및 페이지네이션 |
-| `06-complex-queries.js` | 종합 실습: 복잡한 쿼리 조합 |
-
-### 실습 준비
-
-```bash
-# MongoDB 시작
-docker-compose -f docker/docker-compose.yml up -d
-
-# mongosh 접속
-mongosh mongodb://localhost:27017
-
-# 실습 데이터 준비 (products, orders 컬렉션)
-load("mongosh-scripts/03-queries/setup-data.js")
-```
-
-### 실습 예제
-
-#### 예제 1: 전자제품 중 가격대별 필터링
-
-```javascript
-// 10만원 이상 50만원 이하 전자제품
-db.products.find({
-    category: "electronics",
-    price: { $gte: 100000, $lte: 500000 }
-})
-
-// Projection: 이름과 가격만 표시, 가격 내림차순
-db.products.find(
-    {
-        category: "electronics",
-        price: { $gte: 100000, $lte: 500000 }
-    },
-    { name: 1, price: 1, _id: 0 }
-).sort({ price: -1 })
-```
-
-#### 예제 2: 주문 상태별 조회 및 금액 정렬
-
-```javascript
-// 진행 중이거나 완료된 주문 중 5만원 이상
-db.orders.find({
-    status: { $in: ["processing", "completed"] },
-    totalAmount: { $gte: 50000 }
-})
-
-// 고액 주문 상위 10건
-db.orders.find(
-    { totalAmount: { $gte: 50000 } },
-    { orderNumber: 1, customerName: 1, totalAmount: 1, orderDate: 1 }
-)
-.sort({ totalAmount: -1 })
-.limit(10)
-```
-
-#### 예제 3: 배열 필드 쿼리
-
-```javascript
-// "mongodb"와 "nosql" 태그를 모두 가진 문서
-db.articles.find({
-    tags: { $all: ["mongodb", "nosql"] }
-})
-
-// 좋아요 10개 이상인 댓글이 있는 게시글
-db.posts.find({
-    comments: {
-        $elemMatch: {
-            likes: { $gte: 10 }
-        }
-    }
-})
-```
-
-#### 예제 4: 페이지네이션 구현
-
-```javascript
-// 페이지 크기와 번호 설정
-const pageSize = 20
-const pageNumber = 3
-
-// 3페이지 조회 (이름 순 정렬)
-db.products.find()
-    .sort({ name: 1 })
-    .skip((pageNumber - 1) * pageSize)
-    .limit(pageSize)
-
-// 전체 개수 확인 (페이지 수 계산용)
-db.products.countDocuments()
-```
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
 
 ---
 

@@ -21,6 +21,24 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. Docker Compose로 Replica Set 환경 구성 (`docker/docker-compose.replica.yml`)
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+
+---
+
 ## 핵심 개념
 
 ### 1. Replica Set이란?

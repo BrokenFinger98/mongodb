@@ -20,6 +20,76 @@
 
 ---
 
+## 학습 자료
+
+| 유형 | 위치 | 설명 |
+|------|------|------|
+| **mongosh 스크립트** | `examples/mongosh/` | JavaScript 기반 트랜잭션 실습 |
+| **Spring 예제** | `src/main/java/.../chapter09/` | @Transactional 트랜잭션 서비스 |
+| **Spring TDD** | `src/test/java/.../practice/chapter09/` | 트랜잭션 테스트 문제 |
+
+---
+
+## 학습 순서
+
+### 1단계: 개념 학습 (1시간)
+이 README 문서의 핵심 개념 섹션을 읽고 이해합니다.
+- Single Document Atomicity vs Multi-Document Transaction
+- Write Concern 옵션 (w, j, wtimeout)
+- Read Concern 레벨 (local, majority, linearizable)
+- Read Preference 모드 (primary, secondary, nearest)
+
+### 2단계: mongosh 실습 (1.5시간)
+`examples/mongosh/` 디렉토리의 예제를 실행합니다.
+
+```bash
+cd /Users/yu-sun00/Desktop/mongodb
+mongosh mongodb://localhost:27017
+
+# 각 예제 파일 실행
+load("examples/mongosh/09-01-single-document-atomicity.js")
+load("examples/mongosh/09-02-multi-document-transaction.js")
+load("examples/mongosh/09-03-write-concern.js")
+load("examples/mongosh/09-04-read-concern-preference.js")
+```
+
+### 3단계: Spring 예제 분석 (1시간)
+Spring Boot 프로젝트의 예제 코드를 읽고 실행합니다.
+
+```bash
+# Spring Boot 애플리케이션 실행
+cd /Users/yu-sun00/Desktop/mongodb
+./gradlew bootRun
+
+# 또는 IDE에서 실행
+```
+
+주요 파일:
+- `src/main/java/.../config/MongoConfig.java` - MongoDB 트랜잭션 설정
+- `src/main/java/.../chapter09/service/AccountService.java` - @Transactional 서비스
+- `src/test/java/.../chapter09/AccountServiceTest.java` - 트랜잭션 롤백 테스트
+
+### 4단계: TDD 문제 풀이 (1.5시간)
+`src/test/java/.../practice/chapter09/TransactionPractice.java`의 테스트를 통과시킵니다.
+
+```bash
+# 특정 테스트 실행
+./gradlew test --tests "*.chapter09.TransactionPractice"
+
+# 또는 IDE에서 테스트 실행
+```
+
+**문제:**
+- 계좌 이체 트랜잭션 구현
+- 재고 예약 트랜잭션 구현
+- Write Concern 테스트
+- 트랜잭션 롤백 시나리오
+
+### 5단계: 확인 문제 풀이 (1시간)
+README 하단의 확인 문제를 풀어봅니다.
+
+---
+
 ## RDB 경험자를 위한 비교
 
 MongoDB의 트랜잭션은 RDB의 ACID 트랜잭션과 동일한 개념이지만, 몇 가지 중요한 차이점이 있습니다.
@@ -802,16 +872,16 @@ graph TD
 
 ## 실습 코드
 
-> 이 챕터의 코드는 `src/main/java/.../service/`와 `mongosh-scripts/09-transactions/`에 위치합니다.
+> 이 챕터의 코드는 `src/main/java/.../service/`와 `examples/mongosh/`에 위치합니다.
 
 ### mongosh 예제 코드
 
 | 파일 | 위치 | 설명 |
 |------|------|------|
-| `01-single-document-atomicity.js` | `mongosh-scripts/09-transactions/` | 단일 문서 원자성 예시 |
-| `02-multi-document-transaction.js` | `mongosh-scripts/09-transactions/` | 다중 문서 트랜잭션 실습 |
-| `03-write-concern.js` | `mongosh-scripts/09-transactions/` | Write Concern 옵션 테스트 |
-| `04-read-concern-preference.js` | `mongosh-scripts/09-transactions/` | Read Concern/Preference 실습 |
+| `09-01-single-document-atomicity.js` | `examples/mongosh/` | 단일 문서 원자성 예시 |
+| `09-02-multi-document-transaction.js` | `examples/mongosh/` | 다중 문서 트랜잭션 실습 |
+| `09-03-write-concern.js` | `examples/mongosh/` | Write Concern 옵션 테스트 |
+| `09-04-read-concern-preference.js` | `examples/mongosh/` | Read Concern/Preference 실습 |
 
 ### Spring 예제 코드
 
@@ -823,7 +893,13 @@ graph TD
 | `AccountService.java` | `src/.../service/` | @Transactional 트랜잭션 서비스 |
 | `AccountServiceTest.java` | `src/test/.../service/` | 트랜잭션 롤백 테스트 |
 
-### 실습 문제
+### TDD 실습 문제
+
+| 파일 | 위치 | 설명 |
+|------|------|------|
+| `TransactionPractice.java` | `src/test/.../practice/chapter09/` | 트랜잭션 구현 문제 (TDD) |
+
+**실습 문제 목록:**
 
 | 문제 | 난이도 | 설명 |
 |------|--------|------|

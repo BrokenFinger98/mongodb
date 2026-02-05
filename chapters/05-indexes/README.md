@@ -21,6 +21,25 @@
 
 ---
 
+## 학습 자료
+
+| 자료 | 경로 | 설명 |
+|------|------|------|
+| 예시 코드 | `examples/mongosh/` | 완성된 참고용 코드 |
+| 실습 문제 | `problems/mongosh/` | TODO + 힌트 (직접 풀기) |
+| 정답 | `solutions/mongosh/` | 문제 정답 코드 |
+
+---
+
+## 학습 순서
+
+1. 이 README로 개념 학습
+2. `examples/mongosh/` 예시 코드 실행해보기
+3. `problems/mongosh/` 문제 직접 풀기
+4. 막히면 힌트 확인 → `solutions/mongosh/` 정답 참고
+
+---
+
 ## RDB 경험자를 위한 비교
 
 MongoDB의 인덱스는 RDB의 B-tree 인덱스와 동일한 개념을 기반으로 합니다.
@@ -754,20 +773,18 @@ graph TD
 
 ## 실습 코드
 
-> 이 챕터의 코드는 `mongosh-scripts/04-indexes/`에 위치합니다.
-
 ### 예제 코드
 
 | 파일 | 위치 | 설명 |
 |------|------|------|
-| `01-single-field-index.js` | `mongosh-scripts/04-indexes/` | Single Field Index 생성 및 테스트 |
-| `02-compound-index-esr.js` | `mongosh-scripts/04-indexes/` | Compound Index와 ESR Rule 실습 |
-| `03-multikey-index.js` | `mongosh-scripts/04-indexes/` | 배열 필드 인덱싱 |
-| `04-text-index.js` | `mongosh-scripts/04-indexes/` | Text Index 전문 검색 |
-| `05-geospatial-index.js` | `mongosh-scripts/04-indexes/` | 2dsphere Index 위치 기반 쿼리 |
-| `06-ttl-index.js` | `mongosh-scripts/04-indexes/` | TTL Index 자동 만료 |
-| `07-index-properties.js` | `mongosh-scripts/04-indexes/` | Unique, Sparse, Partial Index |
-| `08-explain-analysis.js` | `mongosh-scripts/04-indexes/` | explain() 분석 실습 |
+| `01-single-field-index.js` | `examples/mongosh/` | Single Field Index 생성 및 테스트 |
+| `02-compound-index-esr.js` | `examples/mongosh/` | Compound Index와 ESR Rule 실습 |
+| `03-multikey-index.js` | `examples/mongosh/` | 배열 필드 인덱싱 |
+| `04-text-index.js` | `examples/mongosh/` | Text Index 전문 검색 |
+| `05-geospatial-index.js` | `examples/mongosh/` | 2dsphere Index 위치 기반 쿼리 |
+| `06-ttl-index.js` | `examples/mongosh/` | TTL Index 자동 만료 |
+| `07-index-properties.js` | `examples/mongosh/` | Unique, Sparse, Partial Index |
+| `08-explain-analysis.js` | `examples/mongosh/` | explain() 분석 실습 |
 
 ### Spring Data MongoDB 인덱스
 

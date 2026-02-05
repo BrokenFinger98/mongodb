@@ -100,27 +100,38 @@ flowchart TB
 mongodb-learning/
 ├── curriculum.md                    # 전체 커리큘럼
 ├── chapters/                        # 챕터별 학습 자료 (12개)
-│   ├── 01-introduction/README.md
-│   ├── 02-document-model/README.md
-│   └── ...
-├── mongosh-scripts/                 # mongosh 학습용 스크립트 (34개)
-│   ├── 01-basics/                   # 기초 명령어
-│   ├── 02-crud/                     # CRUD 작업
-│   ├── 03-queries/                  # 쿼리 연산자
-│   ├── 04-indexes/                  # 인덱스
-│   ├── 05-aggregation/              # Aggregation
-│   └── 06-admin/                    # 모니터링/관리
+│   └── 03-crud/                     # (예시: Chapter 03)
+│       ├── README.md                # 개념 설명
+│       ├── examples/mongosh/        # 예시 코드 (참고용)
+│       ├── problems/mongosh/        # 문제 (직접 풀기, TODO + 힌트)
+│       └── solutions/mongosh/       # 정답
 ├── docker/                          # Docker 설정
 │   ├── docker-compose.yml           # Single instance
 │   ├── docker-compose.replica.yml   # Replica Set (3 nodes)
 │   └── docker-compose.sharding.yml  # Sharded cluster
 └── src/
     ├── main/java/.../
-    │   ├── document/                # MongoDB Document 클래스
-    │   ├── repository/              # Spring Data Repository
-    │   └── service/                 # 비즈니스 로직
-    └── test/java/                   # 테스트 코드
+    │   ├── document/                # MongoDB Document 클래스 (참고용)
+    │   ├── repository/              # Spring Data Repository (참고용)
+    │   ├── service/                 # 비즈니스 로직 (참고용)
+    │   └── practice/                # TDD 실습
+    │       └── chapter03/           # (예시: Chapter 03)
+    │           ├── CrudPractice.java      # skeleton (직접 구현)
+    │           └── CrudSolution.java      # 정답
+    └── test/java/.../practice/
+        └── chapter03/
+            └── CrudPracticeTest.java      # TDD 테스트 (통과시켜야 함)
 ```
+
+## 학습 흐름
+
+각 챕터는 다음 순서로 학습합니다:
+
+1. **개념 학습**: `chapters/XX/README.md`에서 이론과 개념 숙지
+2. **예시 참고**: `chapters/XX/examples/mongosh/`에서 작동하는 코드 확인
+3. **문제 풀이**: `chapters/XX/problems/mongosh/`에서 mongosh 문제 직접 풀기 (TODO + 힌트 제공)
+4. **정답 확인**: `chapters/XX/solutions/mongosh/`에서 해설과 함께 정답 확인
+5. **Spring TDD 실습**: `src/.../practice/chapterXX/`에서 테스트를 통과시키며 Spring 코드 작성
 
 ## 학습 경로 안내
 
@@ -138,14 +149,35 @@ mongodb-learning/
 | Replica Set | `mongodb://admin:admin123@localhost:27017,localhost:27018,localhost:27019/learning?authSource=admin&replicaSet=rs0` |
 | Sharded | `mongodb://localhost:27017` |
 
-## mongosh 스크립트 실행
+## mongosh 실습 방법
+
+### Docker 컨테이너 내에서 실행
 
 ```bash
-# Docker 컨테이너 내에서 실행
+# MongoDB 컨테이너 접속
 docker exec -it mongodb-learning mongosh -u admin -p admin123 --authenticationDatabase admin
 
-# 스크립트 로드
-load('/path/to/mongosh-scripts/02-crud/01-insert-examples.js')
+# 학습용 데이터베이스 선택
+use learning
+
+# 챕터별 예시 코드 실행 (컨테이너 내부)
+# 예: Chapter 03 CRUD 예시
+load('/workspace/chapters/03-crud/examples/mongosh/01-insert.js')
+
+# 또는 로컬에서 직접 복사 & 붙여넣기
+```
+
+### 로컬에서 스크립트 파일 확인
+
+```bash
+# 예시 코드 확인
+cat chapters/03-crud/examples/mongosh/01-insert.js
+
+# 문제 확인
+cat chapters/03-crud/problems/mongosh/01-insert-problem.js
+
+# 정답 확인
+cat chapters/03-crud/solutions/mongosh/01-insert-solution.js
 ```
 
 ## Technologies
